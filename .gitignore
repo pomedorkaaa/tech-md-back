@@ -6,3 +6,5 @@ obj/
 *.cache
 *.log
 appsettings.Development.json
+.git/
+.github/

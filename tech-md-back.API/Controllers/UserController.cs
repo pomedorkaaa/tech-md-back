@@ -80,7 +80,7 @@ namespace tech_md_back.API.Controllers
         Id = _nextId++,
         Username = data.Username,
         Password = data.Password, // должно быть захешировано
-        CreatedAt = DateTime.Now
+        RegisteredOn = DateTime.Now
       };
 
       _users.Add(user);

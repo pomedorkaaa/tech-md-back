@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>tech_md_back.API</RootNamespace>
@@ -13,7 +13,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\tech-md-back.Domain\tech-md-back.Domain.csproj" />
-    <ProjectReference Include="..\tech-md-back.Models\tech-md-back.Models.csproj" />
+    <ProjectReference Include="..\tech-md-back.Model\tech-md-back.Model.csproj" />
+    <ProjectReference Include="..\tech-md-back.DataAccess\tech-md-back.DataAccess.csproj" />
+    <ProjectReference Include="\\Mac\Home\Desktop\TechMoldova\tech-md-back\tech-md-back.DataAccess\tech-md-back.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

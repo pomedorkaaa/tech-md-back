@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="C:\Mac\Home\Desktop\TechMoldova\tech-md-back\tech-md-back.Domain\tech-md-back.Domain.csproj" />
+    <ProjectReference Include="..\tech-md-back.Domain\tech-md-back.Domain.csproj" />
   </ItemGroup>
 
 </Project>

@@ -12,10 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\tech-md-back.Domain\tech-md-back.Domain.csproj" />
+    <ProjectReference Include="..\tech-md-back.BusinessLogic\tech-md-back.BusinessLogic.csproj" />
     <ProjectReference Include="..\tech-md-back.Model\tech-md-back.Model.csproj" />
-    <ProjectReference Include="..\tech-md-back.DataAccess\tech-md-back.DataAccess.csproj" />
-    <ProjectReference Include="\\Mac\Home\Desktop\TechMoldova\tech-md-back\tech-md-back.DataAccess\tech-md-back.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

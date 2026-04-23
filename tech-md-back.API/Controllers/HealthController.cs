@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
-namespace tech_md_back.API.Controller
+namespace tech_md_back.API.Controllers
 {
   [Route("api/[controller]")]
   [ApiController]

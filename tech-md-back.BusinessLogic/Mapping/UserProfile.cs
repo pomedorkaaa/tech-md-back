@@ -1,5 +1,6 @@
 using AutoMapper;
 using tech_md_back.Domain.Entities;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.User;
 
 namespace tech_md_back.BusinessLogic.Mapping

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>tech_md_back.BusinessLogic</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\tech-md-back.Domain\tech-md-back.Domain.csproj" />
+    <ProjectReference Include="..\tech-md-back.Model\tech-md-back.Model.csproj" />
+    <ProjectReference Include="..\tech-md-back.DataAccess\tech-md-back.DataAccess.csproj" />
+  </ItemGroup>
+
+</Project>

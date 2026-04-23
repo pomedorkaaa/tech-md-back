@@ -1,0 +1,25 @@
+using AutoMapper;
+using tech_md_back.Domain.Entities;
+using tech_md_back.Models.Conversation;
+
+namespace tech_md_back.BusinessLogic.Mapping
+{
+    public class ConversationProfile : Profile
+    {
+        public ConversationProfile()
+        {
+            CreateMap<ConversationCreateData, Conversation>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.LastMessage, opt => opt.MapFrom(_ => string.Empty))
+                .ForMember(dest => dest.LastMessageTime, opt => opt.MapFrom(_ => DateTime.Now))
+                .ForMember(dest => dest.Unread, opt => opt.MapFrom(_ => false))
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.Messages, opt => opt.Ignore());
+
+            CreateMap<ConversationUpdateData, Conversation>()
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
+
+            CreateMap<Conversation, ConversationResponseData>();
+        }
+    }
+}

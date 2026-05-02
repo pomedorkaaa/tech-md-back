@@ -5,6 +5,8 @@ namespace tech_md_back.Domain.Enums
         FullTime,
         PartTime,
         Remote,
-        Hybrid
+        Hybrid,
+        Contract,
+        Internship
     }
 }

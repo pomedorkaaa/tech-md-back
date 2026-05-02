@@ -49,7 +49,10 @@ namespace tech_md_back.BusinessLogic.Services
             var conversation = await _repository.GetByIdAsync(id);
             if (conversation == null) return null;
 
-            _mapper.Map(data, conversation);
+            if (data.LastMessage != null) conversation.LastMessage = data.LastMessage;
+            if (data.LastMessageTime != null) conversation.LastMessageTime = data.LastMessageTime.Value;
+            if (data.Unread != null) conversation.Unread = data.Unread.Value;
+
             var updated = await _repository.UpdateAsync(conversation);
             return _mapper.Map<ConversationResponseData>(updated);
         }

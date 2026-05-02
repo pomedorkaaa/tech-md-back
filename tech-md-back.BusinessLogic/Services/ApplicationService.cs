@@ -1,6 +1,7 @@
 using AutoMapper;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Application;
 
 namespace tech_md_back.BusinessLogic.Services
@@ -63,7 +64,9 @@ namespace tech_md_back.BusinessLogic.Services
             var application = await _repository.GetByIdAsync(id);
             if (application == null) return null;
 
-            _mapper.Map(data, application);
+            if (data.Status != null) application.Status = Enum.Parse<ApplicationStatus>(data.Status, true);
+            if (data.TestScore != null) application.TestScore = data.TestScore;
+
             var updated = await _repository.UpdateAsync(application);
             return _mapper.Map<ApplicationResponseData>(updated);
         }

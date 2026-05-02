@@ -1,6 +1,7 @@
 using AutoMapper;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Task;
 
 namespace tech_md_back.BusinessLogic.Services
@@ -49,7 +50,18 @@ namespace tech_md_back.BusinessLogic.Services
             var task = await _repository.GetByIdAsync(id);
             if (task == null) return null;
 
-            _mapper.Map(data, task);
+            if (data.Title != null) task.Title = data.Title;
+            if (data.Description != null) task.Description = data.Description;
+            if (data.Difficulty != null) task.Difficulty = Enum.Parse<Difficulty>(data.Difficulty, true);
+            if (data.Category != null) task.Category = data.Category;
+            if (data.Tags != null) task.Tags = data.Tags;
+            if (data.CompanyName != null) task.CompanyName = data.CompanyName;
+            if (data.Position != null) task.Position = data.Position;
+            if (data.Examples != null) task.Examples = data.Examples;
+            if (data.Constraints != null) task.Constraints = data.Constraints;
+            if (data.SolvedCount != null) task.SolvedCount = data.SolvedCount.Value;
+            if (data.Language != null) task.Language = data.Language;
+
             var updated = await _repository.UpdateAsync(task);
             return _mapper.Map<TaskResponseData>(updated);
         }

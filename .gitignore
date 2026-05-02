@@ -6,5 +6,7 @@ obj/
 *.cache
 *.log
 appsettings.Development.json
+launchSettings.local.json
 .git/
 .github/
+AGENTS.MD

@@ -20,9 +20,25 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.Applications, opt => opt.Ignore());
 
             CreateMap<JobUpdateData, Job>()
-                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type != null ? Enum.Parse<JobType>(src.Type, true) : (JobType?)null))
-                .ForMember(dest => dest.TestTaskType, opt => opt.MapFrom(src => src.TestTaskType != null ? Enum.Parse<TestTaskType>(src.TestTaskType, true) : (TestTaskType?)null))
-                .ForMember(dest => dest.TestTaskDifficulty, opt => opt.MapFrom(src => src.TestTaskDifficulty != null ? Enum.Parse<Difficulty>(src.TestTaskDifficulty, true) : (Difficulty?)null))
+                .ForMember(dest => dest.CompanyId, opt => opt.Condition(src => src.CompanyId != null))
+                .ForMember(dest => dest.SalaryMin, opt => opt.Condition(src => src.SalaryMin != null))
+                .ForMember(dest => dest.SalaryMax, opt => opt.Condition(src => src.SalaryMax != null))
+                .ForMember(dest => dest.IsHot, opt => opt.Condition(src => src.IsHot != null))
+                .ForMember(dest => dest.Type, opt =>
+                {
+                    opt.PreCondition((src, dest, context) => src.Type != null);
+                    opt.MapFrom(src => Enum.Parse<JobType>(src.Type!, true));
+                })
+                .ForMember(dest => dest.TestTaskType, opt =>
+                {
+                    opt.PreCondition((src, dest, context) => src.TestTaskType != null);
+                    opt.MapFrom(src => Enum.Parse<TestTaskType>(src.TestTaskType!, true));
+                })
+                .ForMember(dest => dest.TestTaskDifficulty, opt =>
+                {
+                    opt.PreCondition((src, dest, context) => src.TestTaskDifficulty != null);
+                    opt.MapFrom(src => Enum.Parse<Difficulty>(src.TestTaskDifficulty!, true));
+                })
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<Job, JobResponseData>()

@@ -16,7 +16,11 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.TestResults, opt => opt.Ignore());
 
             CreateMap<TaskUpdateData, TaskEntity>()
-                .ForMember(dest => dest.Difficulty, opt => opt.MapFrom(src => src.Difficulty != null ? Enum.Parse<Difficulty>(src.Difficulty, true) : (Difficulty?)null))
+                .ForMember(dest => dest.Difficulty, opt =>
+                {
+                    opt.PreCondition((src, dest, context) => src.Difficulty != null);
+                    opt.MapFrom(src => Enum.Parse<Difficulty>(src.Difficulty!, true));
+                })
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<TaskEntity, TaskResponseData>()

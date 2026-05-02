@@ -17,7 +17,11 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.Job, opt => opt.Ignore());
 
             CreateMap<ApplicationUpdateData, Application>()
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status != null ? Enum.Parse<ApplicationStatus>(src.Status, true) : (ApplicationStatus?)null))
+                .ForMember(dest => dest.Status, opt =>
+                {
+                    opt.PreCondition((src, dest, context) => src.Status != null);
+                    opt.MapFrom(src => Enum.Parse<ApplicationStatus>(src.Status!, true));
+                })
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<Application, ApplicationResponseData>()

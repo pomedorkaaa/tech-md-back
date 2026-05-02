@@ -21,6 +21,9 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.ActivityLogs, opt => opt.Ignore());
 
             CreateMap<UserUpdateData, User>()
+                .ForMember(dest => dest.Verified, opt => opt.Condition(src => src.Verified != null))
+                .ForMember(dest => dest.CodingScore, opt => opt.Condition(src => src.CodingScore != null))
+                .ForMember(dest => dest.SolvedTasks, opt => opt.Condition(src => src.SolvedTasks != null))
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<User, UserResponseData>()

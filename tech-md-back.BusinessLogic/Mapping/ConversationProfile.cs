@@ -17,6 +17,7 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.Messages, opt => opt.Ignore());
 
             CreateMap<ConversationUpdateData, Conversation>()
+                .ForMember(dest => dest.Unread, opt => opt.Condition(src => src.Unread != null))
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<Conversation, ConversationResponseData>();

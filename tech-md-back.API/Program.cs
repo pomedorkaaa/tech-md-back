@@ -4,6 +4,7 @@ using tech_md_back.BusinessLogic.Services;
 using tech_md_back.DataAccess.Context;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,9 +35,63 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1.3", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v1.3" });
+    c.UseInlineDefinitionsForEnums();
+    c.UseAllOfToExtendReferenceSchemas();
+});
+
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("AllowReactApp",
+      policy =>
+      {
+        policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+      });
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+}
+
+app.UseCors("AllowReactApp");
+
+app.UseExceptionHandler(appError =>
+{
+    appError.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/json";
+
+        var exceptionHandlerFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+        if (exceptionHandlerFeature == null) return;
+
+        var ex = exceptionHandlerFeature.Error;
+        var statusCode = ex switch
+        {
+            ArgumentException => StatusCodes.Status400BadRequest,
+            InvalidOperationException => StatusCodes.Status400BadRequest,
+            DbUpdateException => StatusCodes.Status400BadRequest,
+            AutoMapper.AutoMapperMappingException => StatusCodes.Status400BadRequest,
+            _ => StatusCodes.Status500InternalServerError
+        };
+
+        context.Response.StatusCode = statusCode;
+
+        var response = new
+        {
+            Message = statusCode == 400 ? "Bad request" : "An unexpected error occurred",
+            Detail = ex.InnerException?.Message ?? ex.Message
+        };
+
+        await context.Response.WriteAsync(JsonSerializer.Serialize(response));
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {

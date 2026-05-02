@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Task;
 
 namespace tech_md_back.API.Controllers
@@ -32,6 +33,9 @@ namespace tech_md_back.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] TaskCreateData data)
         {
+            if (!Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
+                return BadRequest(new { Message = $"Invalid Difficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
+
             var created = await _taskService.CreateAsync(data);
             return Created($"api/task/{created.Id}", created);
         }
@@ -39,6 +43,9 @@ namespace tech_md_back.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] TaskUpdateData data)
         {
+            if (data.Difficulty != null && !Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
+                return BadRequest(new { Message = $"Invalid Difficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
+
             var updated = await _taskService.UpdateAsync(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }

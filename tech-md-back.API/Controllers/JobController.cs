@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Job;
 
 namespace tech_md_back.API.Controllers
@@ -39,6 +40,13 @@ namespace tech_md_back.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] JobCreateData data)
         {
+            if (!Enum.TryParse<JobType>(data.Type, true, out _))
+                return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<JobType>())}" });
+            if (data.TestTaskType != null && !Enum.TryParse<TestTaskType>(data.TestTaskType, true, out _))
+                return BadRequest(new { Message = $"Invalid TestTaskType value. Allowed: {string.Join(", ", Enum.GetNames<TestTaskType>())}" });
+            if (data.TestTaskDifficulty != null && !Enum.TryParse<Difficulty>(data.TestTaskDifficulty, true, out _))
+                return BadRequest(new { Message = $"Invalid TestTaskDifficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
+
             var created = await _jobService.CreateAsync(data);
             return Created($"api/job/{created.Id}", created);
         }
@@ -46,6 +54,13 @@ namespace tech_md_back.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] JobUpdateData data)
         {
+            if (data.Type != null && !Enum.TryParse<JobType>(data.Type, true, out _))
+                return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<JobType>())}" });
+            if (data.TestTaskType != null && !Enum.TryParse<TestTaskType>(data.TestTaskType, true, out _))
+                return BadRequest(new { Message = $"Invalid TestTaskType value. Allowed: {string.Join(", ", Enum.GetNames<TestTaskType>())}" });
+            if (data.TestTaskDifficulty != null && !Enum.TryParse<Difficulty>(data.TestTaskDifficulty, true, out _))
+                return BadRequest(new { Message = $"Invalid TestTaskDifficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
+
             var updated = await _jobService.UpdateAsync(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }

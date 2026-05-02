@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Application;
 
 namespace tech_md_back.API.Controllers
@@ -53,6 +54,9 @@ namespace tech_md_back.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] ApplicationUpdateData data)
         {
+            if (data.Status != null && !Enum.TryParse<ApplicationStatus>(data.Status, true, out _))
+                return BadRequest(new { Message = $"Invalid Status value. Allowed: {string.Join(", ", Enum.GetNames<ApplicationStatus>())}" });
+
             var updated = await _applicationService.UpdateAsync(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }

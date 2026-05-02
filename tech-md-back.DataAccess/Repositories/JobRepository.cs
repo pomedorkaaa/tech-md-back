@@ -13,6 +13,11 @@ namespace tech_md_back.DataAccess.Repositories
             return await _dbSet.Include(j => j.Company).FirstOrDefaultAsync(j => j.Id == id);
         }
 
+        public async Task<IEnumerable<Job>> GetAllWithCompanyAsync()
+        {
+            return await _dbSet.Include(j => j.Company).ToListAsync();
+        }
+
         public async Task<IEnumerable<Job>> SearchAsync(string query)
         {
             return await _dbSet.Include(j => j.Company)

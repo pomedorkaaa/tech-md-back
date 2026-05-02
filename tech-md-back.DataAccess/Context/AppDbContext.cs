@@ -30,6 +30,8 @@ namespace tech_md_back.DataAccess.Context
 
             modelBuilder.Entity<Job>().Property(j => j.Type).HasConversion<string>();
             modelBuilder.Entity<Job>().HasOne(j => j.Company).WithMany(c => c.Jobs).HasForeignKey(j => j.CompanyId);
+            modelBuilder.Entity<Job>().Property(j => j.SalaryMin).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<Job>().Property(j => j.SalaryMax).HasColumnType("decimal(18,2)");
             modelBuilder.Entity<Job>().Property(j => j.Requirements).HasColumnType("nvarchar(max)");
             modelBuilder.Entity<Job>().Property(j => j.Benefits).HasColumnType("nvarchar(max)");
             modelBuilder.Entity<Job>().Property(j => j.TechStack).HasColumnType("nvarchar(max)");
@@ -42,18 +44,18 @@ namespace tech_md_back.DataAccess.Context
             modelBuilder.Entity<TaskEntity>().Property(t => t.Constraints).HasColumnType("nvarchar(max)");
 
             modelBuilder.Entity<Application>().Property(a => a.Status).HasConversion<string>();
-            modelBuilder.Entity<Application>().HasOne(a => a.User).WithMany(u => u.Applications).HasForeignKey(a => a.UserId);
-            modelBuilder.Entity<Application>().HasOne(a => a.Job).WithMany(j => j.Applications).HasForeignKey(a => a.JobId);
+            modelBuilder.Entity<Application>().HasOne(a => a.User).WithMany(u => u.Applications).HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Application>().HasOne(a => a.Job).WithMany(j => j.Applications).HasForeignKey(a => a.JobId).OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Conversation>().HasOne(c => c.User).WithMany(u => u.Conversations).HasForeignKey(c => c.UserId);
-            modelBuilder.Entity<Conversation>().HasMany(c => c.Messages).WithOne(m => m.Conversation).HasForeignKey(m => m.ConversationId);
+            modelBuilder.Entity<Conversation>().HasOne(c => c.User).WithMany(u => u.Conversations).HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Conversation>().HasMany(c => c.Messages).WithOne(m => m.Conversation).HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Message>().HasOne(m => m.Sender).WithMany(u => u.Messages).HasForeignKey(m => m.SenderId);
+            modelBuilder.Entity<Message>().HasOne(m => m.Sender).WithMany(u => u.Messages).HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<TestResult>().HasOne(t => t.User).WithMany(u => u.TestResults).HasForeignKey(t => t.UserId);
-            modelBuilder.Entity<TestResult>().HasOne(t => t.Task).WithMany(t => t.TestResults).HasForeignKey(t => t.TaskId);
+            modelBuilder.Entity<TestResult>().HasOne(t => t.User).WithMany(u => u.TestResults).HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TestResult>().HasOne(t => t.Task).WithMany(t => t.TestResults).HasForeignKey(t => t.TaskId).OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<SavedSnippet>().HasOne(s => s.User).WithMany(u => u.SavedSnippets).HasForeignKey(s => s.UserId);
+            modelBuilder.Entity<SavedSnippet>().HasOne(s => s.User).WithMany(u => u.SavedSnippets).HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<ActivityLog>().Property(a => a.Type).HasConversion<string>();
         }

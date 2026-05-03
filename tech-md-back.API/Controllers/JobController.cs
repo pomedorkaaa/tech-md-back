@@ -42,9 +42,9 @@ namespace tech_md_back.API.Controllers
         {
             if (!Enum.TryParse<JobType>(data.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<JobType>())}" });
-            if (data.TestTaskType != null && !Enum.TryParse<TestTaskType>(data.TestTaskType, true, out _))
+            if (data.TestTask?.Type != null && !Enum.TryParse<TestTaskType>(data.TestTask.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid TestTaskType value. Allowed: {string.Join(", ", Enum.GetNames<TestTaskType>())}" });
-            if (data.TestTaskDifficulty != null && !Enum.TryParse<Difficulty>(data.TestTaskDifficulty, true, out _))
+            if (data.TestTask?.Difficulty != null && !Enum.TryParse<Difficulty>(data.TestTask.Difficulty, true, out _))
                 return BadRequest(new { Message = $"Invalid TestTaskDifficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
 
             var created = await _jobService.CreateAsync(data);
@@ -56,9 +56,9 @@ namespace tech_md_back.API.Controllers
         {
             if (data.Type != null && !Enum.TryParse<JobType>(data.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<JobType>())}" });
-            if (data.TestTaskType != null && !Enum.TryParse<TestTaskType>(data.TestTaskType, true, out _))
+            if (data.TestTask?.Type != null && !Enum.TryParse<TestTaskType>(data.TestTask.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid TestTaskType value. Allowed: {string.Join(", ", Enum.GetNames<TestTaskType>())}" });
-            if (data.TestTaskDifficulty != null && !Enum.TryParse<Difficulty>(data.TestTaskDifficulty, true, out _))
+            if (data.TestTask?.Difficulty != null && !Enum.TryParse<Difficulty>(data.TestTask.Difficulty, true, out _))
                 return BadRequest(new { Message = $"Invalid TestTaskDifficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
 
             var updated = await _jobService.UpdateAsync(id, data);

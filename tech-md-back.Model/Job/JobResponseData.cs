@@ -1,27 +1,22 @@
+using System;
+using tech_md_back.Models.Job.Shared;
+
 namespace tech_md_back.Models.Job
 {
     public class JobResponseData
     {
-        public int Id { get; set; }
+        public string Id { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
-        public int CompanyId { get; set; }
-        public string? CompanyName { get; set; }
-        public string? CompanyLogo { get; set; }
+        public CompanyDto Company { get; set; } = new CompanyDto();
         public string Location { get; set; } = string.Empty;
-        public decimal SalaryMin { get; set; }
-        public decimal SalaryMax { get; set; }
-        public string SalaryCurrency { get; set; } = "MDL";
+        public SalaryDto Salary { get; set; } = new SalaryDto();
         public string Experience { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public string Requirements { get; set; } = string.Empty;
-        public string Benefits { get; set; } = string.Empty;
-        public string TechStack { get; set; } = string.Empty;
-        public string? TestTaskType { get; set; }
-        public string? TestTaskTitle { get; set; }
-        public string? TestTaskDescription { get; set; }
-        public string? TestTaskDifficulty { get; set; }
-        public int? TestTaskTimeLimit { get; set; }
+        public string[] Requirements { get; set; } = Array.Empty<string>();
+        public string[] Benefits { get; set; } = Array.Empty<string>();
+        public string[] TechStack { get; set; } = Array.Empty<string>();
+        public TestTaskDto? TestTask { get; set; }
         public DateTime CreatedAt { get; set; }
         public bool IsHot { get; set; }
         public int ApplicantsCount { get; set; }

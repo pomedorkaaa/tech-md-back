@@ -64,13 +64,15 @@ namespace tech_md_back.BusinessLogic.Services
             if (user == null) return null;
 
             if (data.Email != null) user.Email = data.Email;
-            if (data.Title != null) user.Title = data.Title;
-            if (data.Location != null) user.Location = data.Location;
-            if (data.Avatar != null) user.Avatar = data.Avatar;
-            if (data.CodingScore != null) user.CodingScore = data.CodingScore;
-            if (data.SolvedTasks != null) user.SolvedTasks = data.SolvedTasks;
-            if (data.Rank != null) user.Rank = data.Rank;
-            if (data.Verified != null) user.Verified = data.Verified.Value;
+            if (data.Profile != null)
+            {
+                if (data.Profile.Title != null) user.Title = data.Profile.Title;
+                if (data.Profile.Location != null) user.Location = data.Profile.Location;
+                if (data.Profile.Avatar != null) user.Avatar = data.Profile.Avatar;
+                if (data.Profile.CodingScore != null) user.CodingScore = data.Profile.CodingScore;
+                if (data.Profile.SolvedTasks != null) user.SolvedTasks = data.Profile.SolvedTasks;
+                if (data.Profile.Rank != null) user.Rank = data.Profile.Rank;
+            }
 
             var updated = await _userRepository.UpdateAsync(user);
             return _mapper.Map<UserResponseData>(updated);

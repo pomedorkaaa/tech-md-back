@@ -1,3 +1,5 @@
+using tech_md_back.Models.Message.Shared;
+
 namespace tech_md_back.Models.Message
 {
     public class MessageResponseData
@@ -8,7 +10,6 @@ namespace tech_md_back.Models.Message
         public string? SenderName { get; set; }
         public string Content { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
-        public bool IsCode { get; set; }
-        public string? CodeLanguage { get; set; }
+        public CodeDto Code { get; set; } = new CodeDto();
     }
 }

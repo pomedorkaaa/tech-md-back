@@ -1,6 +1,7 @@
 using AutoMapper;
 using tech_md_back.Domain.Entities;
 using tech_md_back.Models.TestResult;
+using tech_md_back.Models.TestResult.Shared;
 
 namespace tech_md_back.BusinessLogic.Mapping
 {
@@ -15,9 +16,12 @@ namespace tech_md_back.BusinessLogic.Mapping
                 .ForMember(dest => dest.Task, opt => opt.Ignore());
 
             CreateMap<TestResult, TestResultResponseData>()
-                .ForMember(dest => dest.CandidateName, opt => opt.MapFrom(src => src.User != null ? src.User.Username : null))
-                .ForMember(dest => dest.CandidateRole, opt => opt.MapFrom(src => src.User != null ? src.User.Role.ToString() : null))
-                .ForMember(dest => dest.Avatar, opt => opt.MapFrom(src => src.User != null ? src.User.Avatar : null));
+                .ForMember(dest => dest.Candidate, opt => opt.MapFrom(src => new CandidateDto
+                {
+                    Name = src.User != null ? src.User.Username : null,
+                    Role = src.User != null ? src.User.Role.ToString() : null,
+                    Avatar = src.User != null ? src.User.Avatar : null
+                }));
         }
     }
 }

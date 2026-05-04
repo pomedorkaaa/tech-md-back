@@ -10,6 +10,7 @@ namespace tech_md_back.BusinessLogic.Services
         Task<IEnumerable<MessageResponseData>> GetByConversationAsync(int conversationId);
         Task<MessageResponseData> CreateAsync(MessageCreateData data);
         Task<MessageResponseData?> GetByIdAsync(int id);
+        Task<MessageResponseData?> UpdateAsync(int id, MessageUpdateData data);
         Task<bool> DeleteAsync(int id);
     }
 
@@ -41,6 +42,22 @@ namespace tech_md_back.BusinessLogic.Services
         {
             var message = await _repository.GetByIdAsync(id);
             return message == null ? null : _mapper.Map<MessageResponseData>(message);
+        }
+
+        public async Task<MessageResponseData?> UpdateAsync(int id, MessageUpdateData data)
+        {
+            var message = await _repository.GetByIdAsync(id);
+            if (message == null) return null;
+
+            if (data.Content != null) message.Content = data.Content;
+            if (data.Code != null)
+            {
+                message.IsCode = data.Code.IsCode;
+                if (data.Code.Language != null) message.CodeLanguage = data.Code.Language;
+            }
+
+            var updated = await _repository.UpdateAsync(message);
+            return _mapper.Map<MessageResponseData>(updated);
         }
 
         public async Task<bool> DeleteAsync(int id)

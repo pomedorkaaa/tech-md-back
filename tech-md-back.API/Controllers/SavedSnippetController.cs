@@ -29,11 +29,25 @@ namespace tech_md_back.API.Controllers
             return snippet == null ? NotFound() : Ok(snippet);
         }
 
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetByUserId(int userId)
+        {
+            var snippets = await _savedSnippetService.GetByUserIdAsync(userId);
+            return Ok(snippets);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] SavedSnippetCreateData data)
         {
             var created = await _savedSnippetService.CreateAsync(data);
             return Created($"api/snippet/{created.Id}", created);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] SavedSnippetUpdateData data)
+        {
+            var updated = await _savedSnippetService.UpdateAsync(id, data);
+            return updated == null ? NotFound() : Ok(updated);
         }
 
         [HttpDelete("{id}")]

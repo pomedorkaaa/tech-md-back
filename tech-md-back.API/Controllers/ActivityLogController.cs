@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.ActivityLog;
 
 namespace tech_md_back.API.Controllers
@@ -32,8 +33,27 @@ namespace tech_md_back.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ActivityLogCreateRequest request)
         {
+            if (!Enum.TryParse<ActivityType>(request.Type, true, out _))
+                return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<ActivityType>())}" });
+
             var created = await _activityLogService.CreateAsync(request.Action, request.User, request.Type);
             return Created($"api/activitylog/{created.Id}", created);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] ActivityLogUpdateData data)
+        {
+            if (data.Type != null && !Enum.TryParse<ActivityType>(data.Type, true, out _))
+                return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<ActivityType>())}" });
+
+            var updated = await _activityLogService.UpdateAsync(id, data);
+            return updated == null ? NotFound() : Ok(updated);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            return await _activityLogService.DeleteAsync(id) ? NoContent() : NotFound();
         }
     }
 

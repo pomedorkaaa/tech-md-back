@@ -1,6 +1,7 @@
 using AutoMapper;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
+using tech_md_back.Domain.Enums;
 using tech_md_back.Models.ActivityLog;
 
 namespace tech_md_back.BusinessLogic.Services
@@ -10,6 +11,8 @@ namespace tech_md_back.BusinessLogic.Services
         Task<IEnumerable<ActivityLogResponseData>> GetAllAsync();
         Task<ActivityLogResponseData?> GetByIdAsync(int id);
         Task<ActivityLogResponseData> CreateAsync(string action, string user, string type);
+        Task<ActivityLogResponseData?> UpdateAsync(int id, ActivityLogUpdateData data);
+        Task<bool> DeleteAsync(int id);
     }
 
     public class ActivityLogService : IActivityLogService
@@ -42,10 +45,30 @@ namespace tech_md_back.BusinessLogic.Services
                 Action = action,
                 User = user,
                 Timestamp = DateTime.Now,
-                Type = Enum.Parse<Domain.Enums.ActivityType>(type, true)
+                Type = Enum.Parse<ActivityType>(type, true)
             };
             var created = await _repository.CreateAsync(log);
             return _mapper.Map<ActivityLogResponseData>(created);
+        }
+
+        public async Task<ActivityLogResponseData?> UpdateAsync(int id, ActivityLogUpdateData data)
+        {
+            var log = await _repository.GetByIdAsync(id);
+            if (log == null) return null;
+
+            if (data.Action != null) log.Action = data.Action;
+            if (data.Type != null) log.Type = Enum.Parse<ActivityType>(data.Type, true);
+
+            var updated = await _repository.UpdateAsync(log);
+            return _mapper.Map<ActivityLogResponseData>(updated);
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var log = await _repository.GetByIdAsync(id);
+            if (log == null) return false;
+            await _repository.DeleteAsync(id);
+            return true;
         }
     }
 }

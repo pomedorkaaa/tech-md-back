@@ -36,6 +36,13 @@ namespace tech_md_back.API.Controllers
             return Created($"api/testresult/{created.Id}", created);
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] TestResultUpdateData data)
+        {
+            var updated = await _testResultService.UpdateAsync(id, data);
+            return updated == null ? NotFound() : Ok(updated);
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

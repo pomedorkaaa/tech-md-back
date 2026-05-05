@@ -1,3 +1,4 @@
+using System;
 using tech_md_back.Models.Company.Shared;
 
 namespace tech_md_back.Models.Company
@@ -11,6 +12,6 @@ namespace tech_md_back.Models.Company
         public string Location { get; set; } = string.Empty;
         public StatsDto Stats { get; set; } = new StatsDto();
         public string? Website { get; set; }
-        public string? TechStack { get; set; }
+        public string[] TechStack { get; set; } = Array.Empty<string>();
     }
 }

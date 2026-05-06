@@ -1,6 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
-using tech_md_back.Models.ActivityLog;
 
 namespace tech_md_back.API.Controllers
 {
@@ -32,15 +32,20 @@ namespace tech_md_back.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ActivityLogCreateRequest request)
         {
-            var created = await _activityLogService.CreateAsync(request.Action, request.User, request.Type);
+            var created = await _activityLogService.CreateAsync(request.Action, request.UserId, request.Type);
             return Created($"api/activitylog/{created.Id}", created);
         }
     }
 
     public class ActivityLogCreateRequest
     {
+        [Required]
         public string Action { get; set; } = string.Empty;
-        public string User { get; set; } = string.Empty;
+        [Required]
+        [Range(1, int.MaxValue)]
+        public int UserId { get; set; }
+        [Required]
+        [RegularExpression(@"^(Create|Update|Delete|Login|System)$")]
         public string Type { get; set; } = string.Empty;
     }
 }

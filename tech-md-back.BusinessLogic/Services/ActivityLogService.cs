@@ -9,7 +9,7 @@ namespace tech_md_back.BusinessLogic.Services
     {
         Task<IEnumerable<ActivityLogResponseData>> GetAllAsync();
         Task<ActivityLogResponseData?> GetByIdAsync(int id);
-        Task<ActivityLogResponseData> CreateAsync(string action, string user, string type);
+        Task<ActivityLogResponseData> CreateAsync(string action, int userId, string type);
     }
 
     public class ActivityLogService : IActivityLogService
@@ -35,12 +35,12 @@ namespace tech_md_back.BusinessLogic.Services
             return log == null ? null : _mapper.Map<ActivityLogResponseData>(log);
         }
 
-        public async Task<ActivityLogResponseData> CreateAsync(string action, string user, string type)
+        public async Task<ActivityLogResponseData> CreateAsync(string action, int userId, string type)
         {
             var log = new ActivityLog
             {
                 Action = action,
-                User = user,
+                UserId = userId,
                 Timestamp = DateTime.Now,
                 Type = Enum.Parse<Domain.Enums.ActivityType>(type, true)
             };

@@ -8,6 +8,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/user")]
     [ApiController]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -18,10 +19,19 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAll()
         {
             var users = await _userService.GetAllAsync();
             return Ok(users);
+        }
+
+        [HttpGet("me")]
+        public async Task<IActionResult> GetCurrentUser()
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var user = await _userService.GetByIdAsync(userId);
+            return user == null ? NotFound() : Ok(user);
         }
 
         [HttpGet("{id}")]
@@ -31,16 +41,8 @@ namespace tech_md_back.API.Controllers
             return user == null ? NotFound() : Ok(user);
         }
 
-        [HttpGet("me")]
-        [Authorize]
-        public async Task<IActionResult> GetCurrentUser()
-        {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var user = await _userService.GetByIdAsync(userId);
-            return user == null ? NotFound() : Ok(user);
-        }
-
         [HttpPost("register")]
+        [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] UserRegisterData data)
         {
             try
@@ -55,6 +57,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] UserLoginData data)
         {
             var result = await _userService.LoginAsync(data);
@@ -71,6 +74,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _userService.DeleteAsync(id) ? NoContent() : NotFound();

@@ -49,6 +49,13 @@ namespace tech_md_back.BusinessLogic.Services
 
         public async Task<AuthResponseData> RegisterAsync(UserRegisterData data)
         {
+            var role = data.Role?.Trim();
+            if (string.IsNullOrEmpty(role) ||
+                role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Registration is only allowed for Candidate or Employer roles");
+            }
+
             var existing = await _userRepository.GetByUsernameAsync(data.Username);
             if (existing != null)
                 throw new InvalidOperationException("User already exists");

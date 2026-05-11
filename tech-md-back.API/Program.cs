@@ -108,7 +108,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 
     // Seed default admin user
     if (!db.Users.Any(u => u.Role == tech_md_back.Domain.Enums.UserRole.Admin))

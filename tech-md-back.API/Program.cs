@@ -71,6 +71,24 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1.3", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v1.3" });
     c.UseInlineDefinitionsForEnums();
     c.UseAllOfToExtendReferenceSchemas();
+
+    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.ParameterLocation.Header,
+        Description = "Enter your JWT token"
+    });
+
+    c.AddSecurityRequirement((_) => new Microsoft.OpenApi.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer"),
+            new List<string>()
+        }
+    });
 });
 
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Models.SavedSnippet;
@@ -6,6 +7,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/snippet")]
     [ApiController]
+    [Authorize]
     public class SavedSnippetController : ControllerBase
     {
         private readonly ISavedSnippetService _savedSnippetService;
@@ -37,6 +39,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _savedSnippetService.DeleteAsync(id) ? NoContent() : NotFound();

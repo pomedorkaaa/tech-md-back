@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Models.TestResult;
@@ -6,6 +7,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/testresult")]
     [ApiController]
+    [Authorize]
     public class TestResultController : ControllerBase
     {
         private readonly ITestResultService _testResultService;
@@ -16,6 +18,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> GetAll()
         {
             var results = await _testResultService.GetAllAsync();
@@ -37,6 +40,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _testResultService.DeleteAsync(id) ? NoContent() : NotFound();

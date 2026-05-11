@@ -68,7 +68,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1.5", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v1.5" });
+    c.SwaggerDoc("v2.0", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v2.0" });
     c.UseInlineDefinitionsForEnums();
     c.UseAllOfToExtendReferenceSchemas();
 
@@ -164,7 +164,7 @@ app.UseExceptionHandler(appError =>
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1.5/swagger.json", "tech-md-back.API v1.5"));
+    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v2.0/swagger.json", "tech-md-back.API v2.0"));
 }
 
 app.UseHttpsRedirection();

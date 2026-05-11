@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Domain.Enums;
@@ -7,6 +8,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/application")]
     [ApiController]
+    [Authorize]
     public class ApplicationController : ControllerBase
     {
         private readonly IApplicationService _applicationService;
@@ -17,6 +19,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> GetAll()
         {
             var applications = await _applicationService.GetAllAsync();
@@ -38,6 +41,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("job/{jobId}")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> GetByJobId(int jobId)
         {
             var applications = await _applicationService.GetByJobIdAsync(jobId);
@@ -45,6 +49,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Candidate")]
         public async Task<IActionResult> Create([FromBody] ApplicationCreateData data)
         {
             var created = await _applicationService.CreateAsync(data);
@@ -52,6 +57,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Update(int id, [FromBody] ApplicationUpdateData data)
         {
             if (data.Status != null && !Enum.TryParse<ApplicationStatus>(data.Status, true, out _))
@@ -62,6 +68,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _applicationService.DeleteAsync(id) ? NoContent() : NotFound();

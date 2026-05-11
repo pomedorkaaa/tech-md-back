@@ -1,4 +1,5 @@
 using AutoMapper;
+using tech_md_back.BusinessLogic.Services.Auth;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
 using tech_md_back.Models.User;
@@ -9,8 +10,8 @@ namespace tech_md_back.BusinessLogic.Services
     {
         Task<IEnumerable<UserResponseData>> GetAllAsync();
         Task<UserResponseData?> GetByIdAsync(int id);
-        Task<UserResponseData> RegisterAsync(UserRegisterData data);
-        Task<UserResponseData?> LoginAsync(UserLoginData data);
+        Task<AuthResponseData> RegisterAsync(UserRegisterData data);
+        Task<AuthResponseData?> LoginAsync(UserLoginData data);
         Task<UserResponseData?> UpdateAsync(int id, UserUpdateData data);
         Task<bool> DeleteAsync(int id);
     }
@@ -19,11 +20,19 @@ namespace tech_md_back.BusinessLogic.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IMapper _mapper;
+        private readonly IPasswordHasher _passwordHasher;
+        private readonly ITokenService _tokenService;
 
-        public UserService(IUserRepository userRepository, IMapper mapper)
+        public UserService(
+            IUserRepository userRepository,
+            IMapper mapper,
+            IPasswordHasher passwordHasher,
+            ITokenService tokenService)
         {
             _userRepository = userRepository;
             _mapper = mapper;
+            _passwordHasher = passwordHasher;
+            _tokenService = tokenService;
         }
 
         public async Task<IEnumerable<UserResponseData>> GetAllAsync()
@@ -38,24 +47,38 @@ namespace tech_md_back.BusinessLogic.Services
             return user == null ? null : _mapper.Map<UserResponseData>(user);
         }
 
-        public async Task<UserResponseData> RegisterAsync(UserRegisterData data)
+        public async Task<AuthResponseData> RegisterAsync(UserRegisterData data)
         {
             var existing = await _userRepository.GetByUsernameAsync(data.Username);
             if (existing != null)
                 throw new InvalidOperationException("User already exists");
 
             var user = _mapper.Map<User>(data);
+            user.Password = _passwordHasher.Hash(data.Password);
+
             var created = await _userRepository.CreateAsync(user);
-            return _mapper.Map<UserResponseData>(created);
+            var token = _tokenService.GenerateToken(created.Id, created.Username, created.Role.ToString());
+
+            return new AuthResponseData
+            {
+                Token = token,
+                User = _mapper.Map<UserResponseData>(created)
+            };
         }
 
-        public async Task<UserResponseData?> LoginAsync(UserLoginData data)
+        public async Task<AuthResponseData?> LoginAsync(UserLoginData data)
         {
             var user = await _userRepository.GetByUsernameAsync(data.Username);
-            if (user == null || user.Password != data.Password)
+            if (user == null || !_passwordHasher.Verify(data.Password, user.Password))
                 return null;
 
-            return _mapper.Map<UserResponseData>(user);
+            var token = _tokenService.GenerateToken(user.Id, user.Username, user.Role.ToString());
+
+            return new AuthResponseData
+            {
+                Token = token,
+                User = _mapper.Map<UserResponseData>(user)
+            };
         }
 
         public async Task<UserResponseData?> UpdateAsync(int id, UserUpdateData data)

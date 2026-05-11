@@ -34,8 +34,8 @@ namespace tech_md_back.API.Controllers
         {
             try
             {
-                var created = await _userService.RegisterAsync(data);
-                return Created($"api/user/{created.Id}", created);
+                var result = await _userService.RegisterAsync(data);
+                return Created($"api/user/{result.User.Id}", result);
             }
             catch (InvalidOperationException ex)
             {
@@ -46,8 +46,10 @@ namespace tech_md_back.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] UserLoginData data)
         {
-            var user = await _userService.LoginAsync(data);
-            return user == null ? Unauthorized(new { Message = "Invalid username or password" }) : Ok(user);
+            var result = await _userService.LoginAsync(data);
+            return result == null
+                ? Unauthorized(new { Message = "Invalid username or password" })
+                : Ok(result);
         }
 
         [HttpPut("{id}")]

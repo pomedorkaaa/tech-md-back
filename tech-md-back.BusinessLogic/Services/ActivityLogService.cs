@@ -10,7 +10,7 @@ namespace tech_md_back.BusinessLogic.Services
     {
         Task<IEnumerable<ActivityLogResponseData>> GetAllAsync();
         Task<ActivityLogResponseData?> GetByIdAsync(int id);
-        Task<ActivityLogResponseData> CreateAsync(string action, string user, string type);
+        Task<ActivityLogResponseData> CreateAsync(string action, int userId, string type);
         Task<ActivityLogResponseData?> UpdateAsync(int id, ActivityLogUpdateData data);
         Task<bool> DeleteAsync(int id);
     }

@@ -1,6 +1,10 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using tech_md_back.BusinessLogic.Mapping;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Services.Auth;
 using tech_md_back.DataAccess.Context;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
@@ -8,15 +12,18 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Repositories
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 
+// Services
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<IJobService, JobService>();
@@ -28,7 +35,34 @@ builder.Services.AddScoped<ITestResultService, TestResultService>();
 builder.Services.AddScoped<ISavedSnippetService, SavedSnippetService>();
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 
+// Auth services
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+// AutoMapper
 builder.Services.AddAutoMapper(_ => { }, typeof(UserProfile).Assembly);
+
+// Authentication
+var jwtSection = builder.Configuration.GetSection("Jwt");
+var key = Encoding.UTF8.GetBytes(jwtSection["Key"]!);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSection["Issuer"],
+            ValidateAudience = true,
+            ValidAudience = jwtSection["Audience"],
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(key)
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -42,13 +76,13 @@ builder.Services.AddSwaggerGen(c =>
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
 builder.Services.AddCors(options =>
 {
-  options.AddPolicy("AllowReactApp",
-      policy =>
-      {
-        policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-      });
+    options.AddPolicy("AllowReactApp",
+        policy =>
+        {
+            policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+        });
 });
 
 var app = builder.Build();
@@ -100,7 +134,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Authentication BEFORE Authorization (order matters!)
+app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();

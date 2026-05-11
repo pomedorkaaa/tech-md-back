@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 
@@ -6,6 +7,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/activitylog")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class ActivityLogController : ControllerBase
     {
         private readonly IActivityLogService _activityLogService;

@@ -109,6 +109,22 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+
+    // Seed default admin user
+    if (!db.Users.Any(u => u.Role == tech_md_back.Domain.Enums.UserRole.Admin))
+    {
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        db.Users.Add(new User
+        {
+            Username = "admin",
+            Email = "admin@techmoldova.md",
+            Password = hasher.Hash("Admin123!"),
+            Role = tech_md_back.Domain.Enums.UserRole.Admin,
+            Verified = true,
+            RegisteredOn = DateTime.UtcNow
+        });
+        db.SaveChanges();
+    }
 }
 
 app.UseCors("AllowReactApp");

@@ -73,6 +73,16 @@ namespace tech_md_back.API.Controllers
             return updated == null ? NotFound() : Ok(updated);
         }
 
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordData data)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var success = await _userService.ChangePasswordAsync(userId, data.CurrentPassword, data.NewPassword);
+            return success
+                ? Ok(new { Message = "Password changed successfully" })
+                : BadRequest(new { Message = "Current password is incorrect" });
+        }
+
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)

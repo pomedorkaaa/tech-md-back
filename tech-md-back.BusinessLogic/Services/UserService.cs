@@ -13,6 +13,7 @@ namespace tech_md_back.BusinessLogic.Services
         Task<AuthResponseData> RegisterAsync(UserRegisterData data);
         Task<AuthResponseData?> LoginAsync(UserLoginData data);
         Task<UserResponseData?> UpdateAsync(int id, UserUpdateData data);
+        Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
         Task<bool> DeleteAsync(int id);
     }
 
@@ -106,6 +107,19 @@ namespace tech_md_back.BusinessLogic.Services
 
             var updated = await _userRepository.UpdateAsync(user);
             return _mapper.Map<UserResponseData>(updated);
+        }
+
+        public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user == null) return false;
+
+            if (!_passwordHasher.Verify(currentPassword, user.Password))
+                return false;
+
+            user.Password = _passwordHasher.Hash(newPassword);
+            await _userRepository.UpdateAsync(user);
+            return true;
         }
 
         public async Task<bool> DeleteAsync(int id)

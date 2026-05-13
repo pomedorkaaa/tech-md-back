@@ -1,4 +1,5 @@
 using AutoMapper;
+using tech_md_back.BusinessLogic.Validators;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
 using tech_md_back.Domain.Enums;
@@ -47,6 +48,7 @@ namespace tech_md_back.BusinessLogic.Services
 
         public async Task<JobResponseData> CreateAsync(JobCreateData data)
         {
+            JobValidator.ValidateCreate(data);
             var job = _mapper.Map<Job>(data);
             var created = await _jobRepository.CreateAsync(job);
             return _mapper.Map<JobResponseData>(created);
@@ -54,6 +56,7 @@ namespace tech_md_back.BusinessLogic.Services
 
         public async Task<JobResponseData?> UpdateAsync(int id, JobUpdateData data)
         {
+            JobValidator.ValidateUpdate(data);
             var job = await _jobRepository.GetByIdAsync(id);
             if (job == null) return null;
 

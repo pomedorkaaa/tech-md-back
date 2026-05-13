@@ -1,4 +1,5 @@
 using AutoMapper;
+using tech_md_back.BusinessLogic.Validators;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
 using tech_md_back.Models.Company;
@@ -16,10 +17,10 @@ namespace tech_md_back.BusinessLogic.Services
 
     public class CompanyService : ICompanyService
     {
-        private readonly IRepository<Company> _repository;
+        private readonly ICompanyRepository _repository;
         private readonly IMapper _mapper;
 
-        public CompanyService(IRepository<Company> repository, IMapper mapper)
+        public CompanyService(ICompanyRepository repository, IMapper mapper)
         {
             _repository = repository;
             _mapper = mapper;
@@ -39,6 +40,7 @@ namespace tech_md_back.BusinessLogic.Services
 
         public async Task<CompanyResponseData> CreateAsync(CompanyCreateData data)
         {
+            CompanyValidator.ValidateCreate(data);
             var company = _mapper.Map<Company>(data);
             var created = await _repository.CreateAsync(company);
             return _mapper.Map<CompanyResponseData>(created);
@@ -46,6 +48,7 @@ namespace tech_md_back.BusinessLogic.Services
 
         public async Task<CompanyResponseData?> UpdateAsync(int id, CompanyUpdateData data)
         {
+            CompanyValidator.ValidateUpdate(data);
             var company = await _repository.GetByIdAsync(id);
             if (company == null) return null;
 

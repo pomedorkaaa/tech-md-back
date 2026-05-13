@@ -166,8 +166,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v2.0/swagger.json", "tech-md-back.API v2.0"));
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseHttpsRedirection();
+}
 
 // Authentication BEFORE Authorization (order matters!)
 app.UseAuthentication();

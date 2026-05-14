@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.TestResult;
 
 namespace tech_md_back.API.Controllers
@@ -39,11 +39,5 @@ namespace tech_md_back.API.Controllers
             return Created($"api/testresult/{created.Id}", created);
         }
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            return await _testResultService.DeleteAsync(id) ? NoContent() : NotFound();
-        }
     }
 }

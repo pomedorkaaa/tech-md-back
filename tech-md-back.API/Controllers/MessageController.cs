@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Message;
 
 namespace tech_md_back.API.Controllers
@@ -24,25 +24,11 @@ namespace tech_md_back.API.Controllers
             return Ok(messages);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var message = await _messageService.GetByIdAsync(id);
-            return message == null ? NotFound() : Ok(message);
-        }
-
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] MessageCreateData data)
         {
             var created = await _messageService.CreateAsync(data);
             return Created($"api/message/{created.Id}", created);
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            return await _messageService.DeleteAsync(id) ? NoContent() : NotFound();
         }
     }
 }

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Conversation;
 
 namespace tech_md_back.API.Controllers
@@ -17,10 +17,10 @@ namespace tech_md_back.API.Controllers
             _conversationService = conversationService;
         }
 
-        [HttpGet("all")]
-        public async Task<IActionResult> GetAll()
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetByUser(int userId)
         {
-            var conversations = await _conversationService.GetAllAsync();
+            var conversations = await _conversationService.GetByUserAsync(userId);
             return Ok(conversations);
         }
 
@@ -36,13 +36,6 @@ namespace tech_md_back.API.Controllers
         {
             var created = await _conversationService.CreateAsync(data);
             return Created($"api/conversation/{created.Id}", created);
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] ConversationUpdateData data)
-        {
-            var updated = await _conversationService.UpdateAsync(id, data);
-            return updated == null ? NotFound() : Ok(updated);
         }
 
         [HttpDelete("{id}")]

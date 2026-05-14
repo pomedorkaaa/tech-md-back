@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.User;
 
 namespace tech_md_back.API.Controllers

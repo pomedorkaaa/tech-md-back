@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.SavedSnippet;
 
 namespace tech_md_back.API.Controllers
@@ -17,18 +17,11 @@ namespace tech_md_back.API.Controllers
             _savedSnippetService = savedSnippetService;
         }
 
-        [HttpGet("all")]
-        public async Task<IActionResult> GetAll()
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetByUser(int userId)
         {
-            var snippets = await _savedSnippetService.GetAllAsync();
+            var snippets = await _savedSnippetService.GetByUserAsync(userId);
             return Ok(snippets);
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var snippet = await _savedSnippetService.GetByIdAsync(id);
-            return snippet == null ? NotFound() : Ok(snippet);
         }
 
         [HttpPost]

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Application;
 
@@ -36,15 +36,7 @@ namespace tech_md_back.API.Controllers
         [HttpGet("user/{userId}")]
         public async Task<IActionResult> GetByUserId(int userId)
         {
-            var applications = await _applicationService.GetByUserIdAsync(userId);
-            return Ok(applications);
-        }
-
-        [HttpGet("job/{jobId}")]
-        [Authorize(Roles = "Admin,Employer")]
-        public async Task<IActionResult> GetByJobId(int jobId)
-        {
-            var applications = await _applicationService.GetByJobIdAsync(jobId);
+            var applications = await _applicationService.GetByUserAsync(userId);
             return Ok(applications);
         }
 
@@ -63,7 +55,7 @@ namespace tech_md_back.API.Controllers
             if (data.Status != null && !Enum.TryParse<ApplicationStatus>(data.Status, true, out _))
                 return BadRequest(new { Message = $"Invalid Status value. Allowed: {string.Join(", ", Enum.GetNames<ApplicationStatus>())}" });
 
-            var updated = await _applicationService.UpdateAsync(id, data);
+            var updated = await _applicationService.UpdateStatusAsync(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Domain.Enums;
@@ -17,6 +18,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
             var jobs = await _jobService.GetAllAsync();
@@ -24,6 +26,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
         {
             var job = await _jobService.GetByIdAsync(id);
@@ -31,6 +34,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("search")]
+        [AllowAnonymous]
         public async Task<IActionResult> Search([FromQuery] string q)
         {
             var jobs = await _jobService.SearchAsync(q);
@@ -38,6 +42,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Create([FromBody] JobCreateData data)
         {
             if (!Enum.TryParse<JobType>(data.Type, true, out _))
@@ -52,6 +57,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Update(int id, [FromBody] JobUpdateData data)
         {
             if (data.Type != null && !Enum.TryParse<JobType>(data.Type, true, out _))
@@ -66,6 +72,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _jobService.DeleteAsync(id) ? NoContent() : NotFound();

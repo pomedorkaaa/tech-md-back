@@ -58,6 +58,7 @@ namespace tech_md_back.DataAccess.Context
             modelBuilder.Entity<SavedSnippet>().HasOne(s => s.User).WithMany(u => u.SavedSnippets).HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<ActivityLog>().Property(a => a.Type).HasConversion<string>();
+            modelBuilder.Entity<ActivityLog>().HasOne(a => a.User).WithMany(u => u.ActivityLogs).HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

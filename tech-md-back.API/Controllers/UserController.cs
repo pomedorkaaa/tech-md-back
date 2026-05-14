@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Models.User;
 
@@ -6,6 +8,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/user")]
     [ApiController]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -16,10 +19,19 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAll()
         {
             var users = await _userService.GetAllAsync();
             return Ok(users);
+        }
+
+        [HttpGet("me")]
+        public async Task<IActionResult> GetCurrentUser()
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var user = await _userService.GetByIdAsync(userId);
+            return user == null ? NotFound() : Ok(user);
         }
 
         [HttpGet("{id}")]
@@ -30,12 +42,13 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost("register")]
+        [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] UserRegisterData data)
         {
             try
             {
-                var created = await _userService.RegisterAsync(data);
-                return Created($"api/user/{created.Id}", created);
+                var result = await _userService.RegisterAsync(data);
+                return Created($"api/user/{result.User.Id}", result);
             }
             catch (InvalidOperationException ex)
             {
@@ -44,10 +57,13 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] UserLoginData data)
         {
-            var user = await _userService.LoginAsync(data);
-            return user == null ? Unauthorized(new { Message = "Invalid username or password" }) : Ok(user);
+            var result = await _userService.LoginAsync(data);
+            return result == null
+                ? Unauthorized(new { Message = "Invalid username or password" })
+                : Ok(result);
         }
 
         [HttpPut("{id}")]
@@ -57,7 +73,18 @@ namespace tech_md_back.API.Controllers
             return updated == null ? NotFound() : Ok(updated);
         }
 
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordData data)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var success = await _userService.ChangePasswordAsync(userId, data.CurrentPassword, data.NewPassword);
+            return success
+                ? Ok(new { Message = "Password changed successfully" })
+                : BadRequest(new { Message = "Current password is incorrect" });
+        }
+
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _userService.DeleteAsync(id) ? NoContent() : NotFound();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Domain.Enums;
@@ -17,6 +18,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
             var tasks = await _taskService.GetAllAsync();
@@ -24,6 +26,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
         {
             var task = await _taskService.GetByIdAsync(id);
@@ -31,6 +34,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Create([FromBody] TaskCreateData data)
         {
             if (!Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
@@ -41,6 +45,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Update(int id, [FromBody] TaskUpdateData data)
         {
             if (data.Difficulty != null && !Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
@@ -51,6 +56,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _taskService.DeleteAsync(id) ? NoContent() : NotFound();

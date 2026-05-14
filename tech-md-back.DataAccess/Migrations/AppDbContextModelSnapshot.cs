@@ -17,7 +17,7 @@ namespace tech_md_back.DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -41,11 +41,7 @@ namespace tech_md_back.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("User")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("UserId")
+                    b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -487,9 +483,13 @@ namespace tech_md_back.DataAccess.Migrations
 
             modelBuilder.Entity("tech_md_back.Domain.Entities.ActivityLog", b =>
                 {
-                    b.HasOne("tech_md_back.Domain.Entities.User", null)
+                    b.HasOne("tech_md_back.Domain.Entities.User", "User")
                         .WithMany("ActivityLogs")
-                        .HasForeignKey("UserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("tech_md_back.Domain.Entities.Application", b =>

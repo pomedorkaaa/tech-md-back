@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Models.Conversation;
@@ -6,6 +7,7 @@ namespace tech_md_back.API.Controllers
 {
     [Route("api/conversation")]
     [ApiController]
+    [Authorize]
     public class ConversationController : ControllerBase
     {
         private readonly IConversationService _conversationService;
@@ -44,6 +46,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _conversationService.DeleteAsync(id) ? NoContent() : NotFound();

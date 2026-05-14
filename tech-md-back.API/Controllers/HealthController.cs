@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace tech_md_back.API.Controllers
@@ -7,6 +8,7 @@ namespace tech_md_back.API.Controllers
   public class HealthController : ControllerBase
   {
     [HttpGet("macan")]
+    [AllowAnonymous]
     public IActionResult Macan()
     {
       return Ok("huesos");

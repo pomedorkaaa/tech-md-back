@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using tech_md_back.BusinessLogic.Services;
 using tech_md_back.Models.Company;
@@ -16,6 +17,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("all")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
             var companies = await _companyService.GetAllAsync();
@@ -23,6 +25,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
         {
             var company = await _companyService.GetByIdAsync(id);
@@ -30,6 +33,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Create([FromBody] CompanyCreateData data)
         {
             var created = await _companyService.CreateAsync(data);
@@ -37,6 +41,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Update(int id, [FromBody] CompanyUpdateData data)
         {
             var updated = await _companyService.UpdateAsync(id, data);
@@ -44,6 +49,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _companyService.DeleteAsync(id) ? NoContent() : NotFound();

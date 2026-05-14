@@ -6,8 +6,10 @@ namespace tech_md_back.Domain.Entities
     {
         public int Id { get; set; }
         public string Action { get; set; } = string.Empty;
-        public string User { get; set; } = string.Empty;
+        public int UserId { get; set; }
         public DateTime Timestamp { get; set; }
         public ActivityType Type { get; set; }
+
+        public User User { get; set; } = null!;
     }
 }

@@ -1,6 +1,10 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using tech_md_back.BusinessLogic.Mapping;
 using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Services.Auth;
 using tech_md_back.DataAccess.Context;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
@@ -8,15 +12,18 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Repositories
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 
+// Services
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<IJobService, JobService>();
@@ -28,27 +35,69 @@ builder.Services.AddScoped<ITestResultService, TestResultService>();
 builder.Services.AddScoped<ISavedSnippetService, SavedSnippetService>();
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 
+// Auth services
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+// AutoMapper
 builder.Services.AddAutoMapper(_ => { }, typeof(UserProfile).Assembly);
+
+// Authentication
+var jwtSection = builder.Configuration.GetSection("Jwt");
+var key = Encoding.UTF8.GetBytes(jwtSection["Key"]!);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSection["Issuer"],
+            ValidateAudience = true,
+            ValidAudience = jwtSection["Audience"],
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(key)
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1.5", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v1.5" });
+    c.SwaggerDoc("v2.0", new Microsoft.OpenApi.OpenApiInfo { Title = "tech-md-back.API", Version = "v2.0" });
     c.UseInlineDefinitionsForEnums();
     c.UseAllOfToExtendReferenceSchemas();
+
+    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.ParameterLocation.Header,
+        Description = "Enter your JWT token"
+    });
+
+    c.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement
+    {
+        [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+    });
 });
 
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
 builder.Services.AddCors(options =>
 {
-  options.AddPolicy("AllowReactApp",
-      policy =>
-      {
-        policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-      });
+    options.AddPolicy("AllowReactApp",
+        policy =>
+        {
+            policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+        });
 });
 
 var app = builder.Build();
@@ -57,6 +106,22 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // Seed default admin user
+    if (!db.Users.Any(u => u.Role == tech_md_back.Domain.Enums.UserRole.Admin))
+    {
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        db.Users.Add(new User
+        {
+            Username = "admin",
+            Email = "admin@techmoldova.md",
+            Password = hasher.Hash("Admin123!"),
+            Role = tech_md_back.Domain.Enums.UserRole.Admin,
+            Verified = true,
+            RegisteredOn = DateTime.UtcNow
+        });
+        db.SaveChanges();
+    }
 }
 
 app.UseCors("AllowReactApp");
@@ -96,11 +161,17 @@ app.UseExceptionHandler(appError =>
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1.5/swagger.json", "tech-md-back.API v1.5"));
+    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v2.0/swagger.json", "tech-md-back.API v2.0"));
+}
+else
+{
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
+// Authentication BEFORE Authorization (order matters!)
+app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();

@@ -38,12 +38,12 @@ namespace tech_md_back.BusinessLogic.Services
             return log == null ? null : _mapper.Map<ActivityLogResponseData>(log);
         }
 
-        public async Task<ActivityLogResponseData> CreateAsync(string action, string user, string type)
+        public async Task<ActivityLogResponseData> CreateAsync(string action, int userId, string type)
         {
             var log = new ActivityLog
             {
                 Action = action,
-                User = user,
+                UserId = userId,
                 Timestamp = DateTime.Now,
                 Type = Enum.Parse<ActivityType>(type, true)
             };

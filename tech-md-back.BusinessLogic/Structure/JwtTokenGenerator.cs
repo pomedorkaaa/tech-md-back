@@ -1,8 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using tech_md_back.BusinessLogic.Structure;
 
 namespace tech_md_back.BusinessLogic.Structure
 {
@@ -15,9 +15,9 @@ namespace tech_md_back.BusinessLogic.Structure
     {
         private readonly JwtOptions _options;
 
-        public JwtTokenGenerator(JwtOptions options)
+        public JwtTokenGenerator(IOptions<JwtOptions> options)
         {
-            _options = options;
+            _options = options.Value;
         }
 
         public string GenerateToken(int userId, string username, string role)

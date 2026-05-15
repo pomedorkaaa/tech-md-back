@@ -134,7 +134,24 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+
+    if (app.Environment.IsDevelopment())
+    {
+        // In Development: if migration fails (schema mismatch), recreate DB from scratch
+        try
+        {
+            db.Database.Migrate();
+        }
+        catch (Microsoft.Data.SqlClient.SqlException)
+        {
+            db.Database.EnsureDeleted();
+            db.Database.Migrate();
+        }
+    }
+    else
+    {
+        db.Database.Migrate();
+    }
 
     // Seed default admin user
     if (!db.Users.Any(u => u.Role == tech_md_back.Domain.Enums.UserRole.Admin))

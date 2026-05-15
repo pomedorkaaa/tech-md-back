@@ -18,6 +18,7 @@ namespace tech_md_back.DataAccess.Context
         public DbSet<TestResult> TestResults { get; set; }
         public DbSet<SavedSnippet> SavedSnippets { get; set; }
         public DbSet<ActivityLog> ActivityLogs { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -59,6 +60,8 @@ namespace tech_md_back.DataAccess.Context
 
             modelBuilder.Entity<ActivityLog>().Property(a => a.Type).HasConversion<string>();
             modelBuilder.Entity<ActivityLog>().HasOne(a => a.User).WithMany(u => u.ActivityLogs).HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Notification>().HasOne(n => n.User).WithMany(u => u.Notifications).HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

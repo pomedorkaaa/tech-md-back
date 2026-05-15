@@ -6,5 +6,7 @@ namespace tech_md_back.DataAccess.Repositories
     {
         Task<IEnumerable<Application>> GetByUserIdAsync(int userId);
         Task<IEnumerable<Application>> GetByJobIdAsync(int jobId);
+        Task<IEnumerable<Application>> GetAllWithRelatedAsync();
+        Task<Application?> GetByIdWithRelatedAsync(int id);
     }
 }

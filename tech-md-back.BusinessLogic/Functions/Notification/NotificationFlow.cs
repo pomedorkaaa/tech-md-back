@@ -7,11 +7,16 @@ namespace tech_md_back.BusinessLogic.Functions.Notification
     public class NotificationService : INotificationService
     {
         private readonly INotificationRepository _notificationRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IEmailService _emailService;
 
-        public NotificationService(INotificationRepository notificationRepository, IEmailService emailService)
+        public NotificationService(
+            INotificationRepository notificationRepository,
+            IUserRepository userRepository,
+            IEmailService emailService)
         {
             _notificationRepository = notificationRepository;
+            _userRepository = userRepository;
             _emailService = emailService;
         }
 
@@ -27,6 +32,24 @@ namespace tech_md_back.BusinessLogic.Functions.Notification
             };
 
             await _notificationRepository.CreateAsync(notification);
+        }
+
+        public async System.Threading.Tasks.Task SendBroadcastAsync(string title, string message)
+        {
+            var users = await _userRepository.GetAllAsync();
+            var now = DateTime.UtcNow;
+            foreach (var user in users)
+            {
+                var notification = new tech_md_back.Domain.Entities.Notification
+                {
+                    UserId = user.Id,
+                    Title = title,
+                    Message = message,
+                    IsRead = false,
+                    CreatedAt = now
+                };
+                await _notificationRepository.CreateAsync(notification);
+            }
         }
 
         public async System.Threading.Tasks.Task MarkAsReadAsync(int notificationId)

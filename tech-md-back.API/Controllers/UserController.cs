@@ -18,6 +18,11 @@ namespace tech_md_back.API.Controllers
             _userService = userService;
         }
 
+        private int? CurrentUserId =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+        private bool IsAdmin => User.IsInRole("Admin");
+
         [HttpGet("all")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAll()
@@ -29,8 +34,8 @@ namespace tech_md_back.API.Controllers
         [HttpGet("me")]
         public async Task<IActionResult> GetCurrentUser()
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var user = await _userService.GetByIdAsync(userId);
+            if (CurrentUserId == null) return Unauthorized();
+            var user = await _userService.GetByIdAsync(CurrentUserId.Value);
             return user == null ? NotFound() : Ok(user);
         }
 
@@ -69,6 +74,9 @@ namespace tech_md_back.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UserUpdateData data)
         {
+            if (CurrentUserId != id && !IsAdmin)
+                return Forbid();
+
             var updated = await _userService.UpdateAsync(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
@@ -76,11 +84,18 @@ namespace tech_md_back.API.Controllers
         [HttpPost("change-password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordData data)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var success = await _userService.ChangePasswordAsync(userId, data.CurrentPassword, data.NewPassword);
+            if (CurrentUserId == null) return Unauthorized();
+            var success = await _userService.ChangePasswordAsync(CurrentUserId.Value, data.CurrentPassword, data.NewPassword);
             return success
                 ? Ok(new { Message = "Password changed successfully" })
                 : BadRequest(new { Message = "Current password is incorrect" });
+        }
+
+        [HttpDelete("me")]
+        public async Task<IActionResult> DeleteMe()
+        {
+            if (CurrentUserId == null) return Unauthorized();
+            return await _userService.DeleteAsync(CurrentUserId.Value) ? NoContent() : NotFound();
         }
 
         [HttpDelete("{id}")]

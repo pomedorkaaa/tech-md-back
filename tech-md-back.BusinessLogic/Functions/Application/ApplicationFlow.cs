@@ -18,32 +18,33 @@ namespace tech_md_back.BusinessLogic.Functions.Application
             _mapper = mapper;
         }
 
-        public async System.Threading.Tasks.Task<IEnumerable<ApplicationResponseData>> GetAllAsync()
+        public async Task<IEnumerable<ApplicationResponseData>> GetAllAsync()
         {
-            var applications = await _repository.GetAllAsync();
+            var applications = await _repository.GetAllWithRelatedAsync();
             return _mapper.Map<IEnumerable<ApplicationResponseData>>(applications);
         }
 
-        public async System.Threading.Tasks.Task<IEnumerable<ApplicationResponseData>> GetByUserAsync(int userId)
+        public async Task<IEnumerable<ApplicationResponseData>> GetByUserAsync(int userId)
         {
             var applications = await _repository.GetByUserIdAsync(userId);
             return _mapper.Map<IEnumerable<ApplicationResponseData>>(applications);
         }
 
-        public async System.Threading.Tasks.Task<ApplicationResponseData?> GetByIdAsync(int id)
+        public async Task<ApplicationResponseData?> GetByIdAsync(int id)
         {
-            var application = await _repository.GetByIdAsync(id);
+            var application = await _repository.GetByIdWithRelatedAsync(id);
             return application == null ? null : _mapper.Map<ApplicationResponseData>(application);
         }
 
-        public async System.Threading.Tasks.Task<ApplicationResponseData> CreateAsync(ApplicationCreateData data)
+        public async Task<ApplicationResponseData> CreateAsync(ApplicationCreateData data)
         {
             var application = _mapper.Map<Domain.Entities.Application>(data);
             var created = await _repository.CreateAsync(application);
-            return _mapper.Map<ApplicationResponseData>(created);
+            var withRelated = await _repository.GetByIdWithRelatedAsync(created.Id) ?? created;
+            return _mapper.Map<ApplicationResponseData>(withRelated);
         }
 
-        public async System.Threading.Tasks.Task<ApplicationResponseData?> UpdateStatusAsync(int id, ApplicationUpdateData data)
+        public async Task<ApplicationResponseData?> UpdateStatusAsync(int id, ApplicationUpdateData data)
         {
             var application = await _repository.GetByIdAsync(id);
             if (application == null) return null;
@@ -51,11 +52,12 @@ namespace tech_md_back.BusinessLogic.Functions.Application
             if (data.Status != null) application.Status = Enum.Parse<ApplicationStatus>(data.Status, true);
             if (data.TestScore != null) application.TestScore = data.TestScore;
 
-            var updated = await _repository.UpdateAsync(application);
-            return _mapper.Map<ApplicationResponseData>(updated);
+            await _repository.UpdateAsync(application);
+            var withRelated = await _repository.GetByIdWithRelatedAsync(application.Id) ?? application;
+            return _mapper.Map<ApplicationResponseData>(withRelated);
         }
 
-        public async System.Threading.Tasks.Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
             var application = await _repository.GetByIdAsync(id);
             if (application == null) return false;

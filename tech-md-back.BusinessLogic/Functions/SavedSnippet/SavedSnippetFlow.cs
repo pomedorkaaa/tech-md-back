@@ -38,5 +38,11 @@ namespace tech_md_back.BusinessLogic.Functions.SavedSnippet
             await _repository.DeleteAsync(id);
             return true;
         }
+
+        public async System.Threading.Tasks.Task<int?> GetOwnerIdAsync(int id)
+        {
+            var snippet = await _repository.GetByIdAsync(id);
+            return snippet?.UserId;
+        }
     }
 }

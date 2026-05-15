@@ -43,7 +43,6 @@ builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddScoped<ITestResultRepository, TestResultRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
-
 // Services
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
@@ -196,8 +195,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v2.0/swagger.json", "tech-md-back.API v2.0"));
 }
-
-app.UseHttpsRedirection();
+else
+{
+    // HTTPS redirection breaks CORS preflight (browsers don't follow redirects on OPTIONS),
+    // so enable it only outside of local development.
+    app.UseHttpsRedirection();
+}
 
 // Authentication BEFORE Authorization (order matters!)
 app.UseAuthentication();

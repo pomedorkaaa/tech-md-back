@@ -27,21 +27,8 @@ namespace tech_md_back.BusinessLogic.Functions.Message
         {
             var message = _mapper.Map<Domain.Entities.Message>(data);
             var created = await _repository.CreateAsync(message);
-            return _mapper.Map<MessageResponseData>(created);
-        }
-
-        public async Task<MessageResponseData?> GetByIdAsync(int id)
-        {
-            var message = await _repository.GetByIdAsync(id);
-            return message == null ? null : _mapper.Map<MessageResponseData>(message);
-        }
-
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var message = await _repository.GetByIdAsync(id);
-            if (message == null) return false;
-            await _repository.DeleteAsync(id);
-            return true;
+            var withSender = await _repository.GetByIdWithSenderAsync(created.Id) ?? created;
+            return _mapper.Map<MessageResponseData>(withSender);
         }
     }
 }

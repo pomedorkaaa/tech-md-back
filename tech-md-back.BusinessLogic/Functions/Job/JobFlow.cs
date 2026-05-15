@@ -42,7 +42,8 @@ namespace tech_md_back.BusinessLogic.Functions.Job
             JobValidator.ValidateCreate(data);
             var job = _mapper.Map<Domain.Entities.Job>(data);
             var created = await _jobRepository.CreateAsync(job);
-            return _mapper.Map<JobResponseData>(created);
+            var withCompany = await _jobRepository.GetWithCompanyAsync(created.Id) ?? created;
+            return _mapper.Map<JobResponseData>(withCompany);
         }
 
         public async Task<JobResponseData?> UpdateAsync(int id, JobUpdateData data)
@@ -70,8 +71,9 @@ namespace tech_md_back.BusinessLogic.Functions.Job
             if (data.TestTask?.TimeLimit != null) job.TestTaskTimeLimit = data.TestTask.TimeLimit;
             if (data.IsHot != null) job.IsHot = data.IsHot.Value;
 
-            var updated = await _jobRepository.UpdateAsync(job);
-            return _mapper.Map<JobResponseData>(updated);
+            await _jobRepository.UpdateAsync(job);
+            var withCompany = await _jobRepository.GetWithCompanyAsync(job.Id) ?? job;
+            return _mapper.Map<JobResponseData>(withCompany);
         }
 
         public async Task<bool> DeleteAsync(int id)

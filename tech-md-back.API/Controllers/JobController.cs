@@ -72,7 +72,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _jobService.DeleteAsync(id) ? NoContent() : NotFound();

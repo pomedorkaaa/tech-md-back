@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.TestResult;
 
@@ -17,6 +18,11 @@ namespace tech_md_back.API.Controllers
             _testResultService = testResultService;
         }
 
+        private int? CurrentUserId =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+        private bool IsAdminOrEmployer => User.IsInRole("Admin") || User.IsInRole("Employer");
+
         [HttpGet("all")]
         [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> GetAll()
@@ -29,15 +35,21 @@ namespace tech_md_back.API.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _testResultService.GetByIdAsync(id);
-            return result == null ? NotFound() : Ok(result);
+            if (result == null) return NotFound();
+            // Candidate can only view their own result
+            if (!IsAdminOrEmployer && CurrentUserId != result.UserId) return Forbid();
+            return Ok(result);
         }
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] TestResultCreateData data)
         {
+            if (CurrentUserId == null) return Unauthorized();
+            // Force userId to current user
+            data.UserId = CurrentUserId.Value;
+
             var created = await _testResultService.CreateAsync(data);
             return Created($"api/testresult/{created.Id}", created);
         }
-
     }
 }

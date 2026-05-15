@@ -61,29 +61,29 @@ namespace tech_md_back.BusinessLogic.Mapping
 
             CreateMap<Job, JobResponseData>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id.ToString()))
-                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString().ToLower()))
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()))
                 .ForMember(dest => dest.Requirements, opt => opt.MapFrom(src => string.IsNullOrEmpty(src.Requirements) ? Array.Empty<string>() : src.Requirements.Split(';', StringSplitOptions.RemoveEmptyEntries)))
                 .ForMember(dest => dest.Benefits, opt => opt.MapFrom(src => string.IsNullOrEmpty(src.Benefits) ? Array.Empty<string>() : src.Benefits.Split(';', StringSplitOptions.RemoveEmptyEntries)))
                 .ForMember(dest => dest.TechStack, opt => opt.MapFrom(src => string.IsNullOrEmpty(src.TechStack) ? Array.Empty<string>() : src.TechStack.Split(';', StringSplitOptions.RemoveEmptyEntries)))
-                .ForMember(dest => dest.Company, opt => opt.MapFrom(src => new CompanyDto 
-                { 
-                    Id = src.CompanyId.ToString(), 
-                    Name = src.Company != null ? src.Company.Name : "Unknown", 
-                    Logo = src.Company != null ? src.Company.Logo : "🏢" 
+                .ForMember(dest => dest.Company, opt => opt.MapFrom(src => new CompanyDto
+                {
+                    Id = src.CompanyId.ToString(),
+                    Name = src.Company != null ? src.Company.Name : "Unknown",
+                    Logo = src.Company != null ? src.Company.Logo : "🏢"
                 }))
-                .ForMember(dest => dest.Salary, opt => opt.MapFrom(src => new SalaryDto 
-                { 
-                    Min = src.SalaryMin, 
-                    Max = src.SalaryMax, 
-                    Currency = src.SalaryCurrency 
+                .ForMember(dest => dest.Salary, opt => opt.MapFrom(src => new SalaryDto
+                {
+                    Min = src.SalaryMin,
+                    Max = src.SalaryMax,
+                    Currency = src.SalaryCurrency
                 }))
-                .ForMember(dest => dest.TestTask, opt => opt.MapFrom(src => src.TestTaskType == null ? null : new TestTaskDto 
-                { 
-                    Type = src.TestTaskType.ToString().ToLower(), 
-                    Title = src.TestTaskTitle ?? string.Empty, 
-                    Description = src.TestTaskDescription ?? string.Empty, 
-                    Difficulty = src.TestTaskDifficulty != null ? src.TestTaskDifficulty.ToString() : "Medium", 
-                    TimeLimit = src.TestTaskTimeLimit 
+                .ForMember(dest => dest.TestTask, opt => opt.MapFrom(src => src.TestTaskType == null ? null : new TestTaskDto
+                {
+                    Type = src.TestTaskType.ToString() ?? string.Empty,
+                    Title = src.TestTaskTitle ?? string.Empty,
+                    Description = src.TestTaskDescription ?? string.Empty,
+                    Difficulty = src.TestTaskDifficulty != null ? src.TestTaskDifficulty.ToString() ?? "Medium" : "Medium",
+                    TimeLimit = src.TestTaskTimeLimit
                 }));
         }
     }

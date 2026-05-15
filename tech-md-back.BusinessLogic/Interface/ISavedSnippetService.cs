@@ -7,5 +7,6 @@ namespace tech_md_back.BusinessLogic.Interface
         Task<IEnumerable<SavedSnippetResponseData>> GetByUserAsync(int userId);
         Task<SavedSnippetResponseData> CreateAsync(SavedSnippetCreateData data);
         Task<bool> DeleteAsync(int id);
+        Task<int?> GetOwnerIdAsync(int id);
     }
 }

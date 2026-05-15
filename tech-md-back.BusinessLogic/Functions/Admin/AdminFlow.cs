@@ -1,5 +1,7 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using tech_md_back.BusinessLogic.Interface;
+using tech_md_back.DataAccess.Context;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
 using tech_md_back.Models.User;
@@ -12,20 +14,20 @@ namespace tech_md_back.BusinessLogic.Functions.Admin
         private readonly IUserRepository _userRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IJobRepository _jobRepository;
-        private readonly IRepository<tech_md_back.Domain.Entities.ActivityLog> _activityLogRepository;
+        private readonly AppDbContext _context;
         private readonly IMapper _mapper;
 
         public AdminService(
             IUserRepository userRepository,
             ICompanyRepository companyRepository,
             IJobRepository jobRepository,
-            IRepository<tech_md_back.Domain.Entities.ActivityLog> activityLogRepository,
+            AppDbContext context,
             IMapper mapper)
         {
             _userRepository = userRepository;
             _companyRepository = companyRepository;
             _jobRepository = jobRepository;
-            _activityLogRepository = activityLogRepository;
+            _context = context;
             _mapper = mapper;
         }
 
@@ -40,15 +42,16 @@ namespace tech_md_back.BusinessLogic.Functions.Admin
             var users = await _userRepository.GetAllAsync();
             var companies = await _companyRepository.GetAllAsync();
             var jobs = await _jobRepository.GetAllAsync();
-            var logs = await _activityLogRepository.GetAllAsync();
+            var totalApplications = await _context.Applications.CountAsync();
+            var totalLogs = await _context.ActivityLogs.CountAsync();
 
             return new AdminStatisticsResponse
             {
                 TotalUsers = users.Count(),
                 TotalCompanies = companies.Count(),
                 TotalJobs = jobs.Count(),
-                TotalApplications = jobs.Sum(j => j.ApplicantsCount),
-                TotalActivityLogs = logs.Count()
+                TotalApplications = totalApplications,
+                TotalActivityLogs = totalLogs
             };
         }
 
@@ -64,7 +67,10 @@ namespace tech_md_back.BusinessLogic.Functions.Admin
 
         public async System.Threading.Tasks.Task<IEnumerable<ActivityLogResponseData>> GetActivityLogsAsync()
         {
-            var logs = await _activityLogRepository.GetAllAsync();
+            var logs = await _context.ActivityLogs
+                .Include(l => l.User)
+                .OrderByDescending(l => l.Timestamp)
+                .ToListAsync();
             return _mapper.Map<IEnumerable<ActivityLogResponseData>>(logs);
         }
     }

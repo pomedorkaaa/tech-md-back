@@ -67,6 +67,12 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<ICodeRunner, CodeRunner>();
 
+// Email and OAuth options
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.Configure<OAuthOptions>(builder.Configuration.GetSection("OAuth"));
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IOAuthService, OAuthService>();
+
 // AutoMapper
 builder.Services.AddAutoMapper(_ => { }, typeof(UserProfile).Assembly);
 
@@ -168,6 +174,9 @@ using (var scope = app.Services.CreateScope())
         });
         db.SaveChanges();
     }
+
+    // Seed sandbox challenges (English-only canonical copy).
+    tech_md_back.DataAccess.Repositories.SandboxTaskSeeder.Seed(db);
 }
 
 app.UseCors("AllowReactApp");

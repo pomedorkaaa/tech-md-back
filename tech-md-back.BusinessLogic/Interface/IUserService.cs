@@ -11,5 +11,8 @@ namespace tech_md_back.BusinessLogic.Interface
         Task<UserResponseData?> UpdateAsync(int id, UserUpdateData data);
         Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
         Task<bool> DeleteAsync(int id);
+
+        System.Threading.Tasks.Task RequestPasswordResetAsync(string email, string frontendBaseUrl);
+        Task<bool> ResetPasswordAsync(string rawToken, string newPassword);
     }
 }

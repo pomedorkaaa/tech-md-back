@@ -18,6 +18,10 @@ namespace tech_md_back.Domain.Entities
         public bool Verified { get; set; }
         public DateTime RegisteredOn { get; set; }
 
+        // OAuth provider info (null when classic registration)
+        public string? AuthProvider { get; set; } // e.g. "google", "github"
+        public string? ProviderUserId { get; set; }
+
         public ICollection<Application> Applications { get; set; } = new List<Application>();
         public ICollection<SavedSnippet> SavedSnippets { get; set; } = new List<SavedSnippet>();
         public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();

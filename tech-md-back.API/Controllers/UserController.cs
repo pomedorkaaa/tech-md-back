@@ -71,6 +71,31 @@ namespace tech_md_back.API.Controllers
                 : Ok(result);
         }
 
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordData data)
+        {
+            // Use the request's Origin header so the link points to whichever frontend
+            // (localhost / staging / prod) initiated the reset.
+            var origin = Request.Headers["Origin"].ToString();
+            if (string.IsNullOrWhiteSpace(origin))
+                origin = "http://localhost:5173";
+
+            await _userService.RequestPasswordResetAsync(data.Email, origin);
+            // Always return 200 so we don't leak which emails are registered.
+            return Ok(new { Message = "If an account exists for that email, a reset link has been sent." });
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordData data)
+        {
+            var success = await _userService.ResetPasswordAsync(data.Token, data.NewPassword);
+            return success
+                ? Ok(new { Message = "Password updated. You can now sign in with the new password." })
+                : BadRequest(new { Message = "This reset link is invalid or has expired." });
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UserUpdateData data)
         {

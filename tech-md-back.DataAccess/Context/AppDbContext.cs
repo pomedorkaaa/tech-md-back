@@ -19,6 +19,7 @@ namespace tech_md_back.DataAccess.Context
         public DbSet<SavedSnippet> SavedSnippets { get; set; }
         public DbSet<ActivityLog> ActivityLogs { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -43,6 +44,8 @@ namespace tech_md_back.DataAccess.Context
             modelBuilder.Entity<TaskEntity>().Property(t => t.Tags).HasColumnType("nvarchar(max)");
             modelBuilder.Entity<TaskEntity>().Property(t => t.Examples).HasColumnType("nvarchar(max)");
             modelBuilder.Entity<TaskEntity>().Property(t => t.Constraints).HasColumnType("nvarchar(max)");
+            modelBuilder.Entity<TaskEntity>().Property(t => t.DefaultCode).HasColumnType("nvarchar(max)");
+            modelBuilder.Entity<TaskEntity>().Property(t => t.TestCases).HasColumnType("nvarchar(max)");
 
             modelBuilder.Entity<Application>().Property(a => a.Status).HasConversion<string>();
             modelBuilder.Entity<Application>().HasOne(a => a.User).WithMany(u => u.Applications).HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -62,6 +65,13 @@ namespace tech_md_back.DataAccess.Context
             modelBuilder.Entity<ActivityLog>().HasOne(a => a.User).WithMany(u => u.ActivityLogs).HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Notification>().HasOne(n => n.User).WithMany(u => u.Notifications).HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PasswordResetToken>()
+                .HasOne(p => p.User)
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<PasswordResetToken>().HasIndex(p => p.TokenHash).IsUnique();
         }
     }
 }

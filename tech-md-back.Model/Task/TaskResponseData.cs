@@ -14,5 +14,8 @@ namespace tech_md_back.Models.Task
         public string Constraints { get; set; } = string.Empty;
         public int SolvedCount { get; set; }
         public string? Language { get; set; }
+        public string? FunctionName { get; set; }
+        public string? DefaultCode { get; set; }
+        public string? TestCases { get; set; }
     }
 }

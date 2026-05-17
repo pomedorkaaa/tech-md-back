@@ -53,6 +53,9 @@ namespace tech_md_back.BusinessLogic.Functions.Task
             if (data.Constraints != null) task.Constraints = data.Constraints;
             if (data.SolvedCount != null) task.SolvedCount = data.SolvedCount.Value;
             if (data.Language != null) task.Language = data.Language;
+            if (data.FunctionName != null) task.FunctionName = data.FunctionName;
+            if (data.DefaultCode != null) task.DefaultCode = data.DefaultCode;
+            if (data.TestCases != null) task.TestCases = data.TestCases;
 
             var updated = await _repository.UpdateAsync(task);
             return _mapper.Map<TaskResponseData>(updated);

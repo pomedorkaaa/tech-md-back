@@ -26,5 +26,9 @@ namespace tech_md_back.Models.Task
         public string Constraints { get; set; } = string.Empty;
         [MaxLength(50)]
         public string? Language { get; set; }
+        [MaxLength(100)]
+        public string? FunctionName { get; set; }
+        public string? DefaultCode { get; set; }
+        public string? TestCases { get; set; }
     }
 }

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Company;
 
 namespace tech_md_back.API.Controllers
@@ -49,7 +49,7 @@ namespace tech_md_back.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Delete(int id)
         {
             return await _companyService.DeleteAsync(id) ? NoContent() : NotFound();

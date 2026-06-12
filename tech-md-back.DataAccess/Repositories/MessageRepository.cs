@@ -11,9 +11,17 @@ namespace tech_md_back.DataAccess.Repositories
         public async Task<IEnumerable<Message>> GetByConversationAsync(int conversationId)
         {
             return await _dbSet
+                .Include(m => m.Sender)
                 .Where(m => m.ConversationId == conversationId)
                 .OrderBy(m => m.Timestamp)
                 .ToListAsync();
+        }
+
+        public async Task<Message?> GetByIdWithSenderAsync(int id)
+        {
+            return await _dbSet
+                .Include(m => m.Sender)
+                .FirstOrDefaultAsync(m => m.Id == id);
         }
     }
 }

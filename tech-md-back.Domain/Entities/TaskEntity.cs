@@ -17,6 +17,12 @@ namespace tech_md_back.Domain.Entities
         public int SolvedCount { get; set; }
         public string? Language { get; set; }
 
+        // Sandbox-specific fields (executable challenge)
+        public string? FunctionName { get; set; }
+        public string? DefaultCode { get; set; }
+        // JSON-encoded array of test cases: [{ "args": [...], "expected": ..., "label": "..." }]
+        public string? TestCases { get; set; }
+
         public ICollection<TestResult> TestResults { get; set; } = new List<TestResult>();
     }
 }

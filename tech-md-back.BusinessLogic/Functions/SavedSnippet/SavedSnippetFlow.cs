@@ -1,0 +1,66 @@
+using AutoMapper;
+using tech_md_back.BusinessLogic.Interface;
+using tech_md_back.DataAccess.Repositories;
+using tech_md_back.Domain.Entities;
+using tech_md_back.Models.SavedSnippet;
+
+namespace tech_md_back.BusinessLogic.Functions.SavedSnippet
+{
+    public class SavedSnippetService : ISavedSnippetService
+    {
+        private readonly IRepository<Domain.Entities.SavedSnippet> _repository;
+        private readonly IMapper _mapper;
+
+        public SavedSnippetService(IRepository<Domain.Entities.SavedSnippet> repository, IMapper mapper)
+        {
+            _repository = repository;
+            _mapper = mapper;
+        }
+
+        public async System.Threading.Tasks.Task<IEnumerable<SavedSnippetResponseData>> GetByUserAsync(int userId)
+        {
+            var snippets = await _repository.GetAllAsync();
+            return _mapper.Map<IEnumerable<SavedSnippetResponseData>>(
+                snippets.Where(s => s.UserId == userId));
+        }
+
+        public async System.Threading.Tasks.Task<SavedSnippetResponseData> CreateAsync(SavedSnippetCreateData data)
+        {
+            var snippet = _mapper.Map<Domain.Entities.SavedSnippet>(data);
+            var created = await _repository.CreateAsync(snippet);
+            return _mapper.Map<SavedSnippetResponseData>(created);
+        }
+
+        public async System.Threading.Tasks.Task<bool> DeleteAsync(int id)
+        {
+            var snippet = await _repository.GetByIdAsync(id);
+            if (snippet == null) return false;
+            await _repository.DeleteAsync(id);
+            return true;
+        }
+
+        public async System.Threading.Tasks.Task<SavedSnippetResponseData?> UpdateAsync(int id, SavedSnippetUpdateData data)
+        {
+            var snippet = await _repository.GetByIdAsync(id);
+            if (snippet == null) return null;
+
+            if (data.Icon != null) snippet.Icon = data.Icon;
+            if (data.Title != null) snippet.Title = data.Title;
+            if (data.Description != null) snippet.Description = data.Description;
+            if (data.CodeInfo != null)
+            {
+                if (data.CodeInfo.Language != null) snippet.Language = data.CodeInfo.Language;
+                if (data.CodeInfo.LanguageShort != null) snippet.LanguageShort = data.CodeInfo.LanguageShort;
+            }
+
+            var updated = await _repository.UpdateAsync(snippet);
+            return _mapper.Map<SavedSnippetResponseData>(updated);
+        }
+
+        public async System.Threading.Tasks.Task<int?> GetOwnerIdAsync(int id)
+        {
+            var snippet = await _repository.GetByIdAsync(id);
+            return snippet?.UserId;
+        }
+    }
+}

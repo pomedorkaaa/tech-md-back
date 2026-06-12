@@ -1,7 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using tech_md_back.BusinessLogic.Services;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
+using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Domain.Enums;
 using tech_md_back.Models.ActivityLog;
 
@@ -26,11 +28,11 @@ namespace tech_md_back.API.Controllers
             return Ok(logs);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetByUser(int userId)
         {
-            var log = await _activityLogService.GetByIdAsync(id);
-            return log == null ? NotFound() : Ok(log);
+            var logs = await _activityLogService.GetByUserAsync(userId);
+            return Ok(logs);
         }
 
         [HttpPost]

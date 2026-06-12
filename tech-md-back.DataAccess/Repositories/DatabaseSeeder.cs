@@ -14,7 +14,7 @@ namespace tech_md_back.DataAccess.Repositories
     {
         public static void Seed(AppDbContext db)
         {
-            // Очистка старых демонстрационных данных с эмодзи или старыми Unsplash-ссылками, либо если логотипы не совпадают с новыми
+            // Очистка старых данных: эмодзи, unsplash, неверные логотипы или TechStack с запятыми вместо точек с запятой
             bool needsReSeed = db.Companies.Any(c => 
                 c.Logo == "💻" || c.Logo == "🛡️" || c.Logo == "🏦" || c.Logo == "📱" || 
                 (c.Logo != null && c.Logo.Contains("unsplash")) ||
@@ -22,7 +22,7 @@ namespace tech_md_back.DataAccess.Repositories
                 (c.Name == "Allied Testing" && (c.Logo == null || !c.Logo.Contains("302502782_570878041499042_8835694456949425438_n"))) ||
                 (c.Name == "Deeplace" && (c.Logo == null || !c.Logo.Contains("idJNGOQ024"))) ||
                 (c.Name == "Dex Technology" && (c.Logo == null || !c.Logo.Contains("dextechnology_logo")))
-            );
+            ) || db.Jobs.Any(j => j.TechStack != null && j.TechStack.Contains(","));
 
             if (needsReSeed)
             {
@@ -55,7 +55,7 @@ namespace tech_md_back.DataAccess.Repositories
                     EmployeesCount = "1000+",
                     Rating = 4.6,
                     Website = "https://www.endava.com",
-                    TechStack = ".NET, Java, React, QA, Angular, Node.js",
+                    TechStack = ".NET;Java;React;QA;Angular;Node.js",
                     OpenPositions = 3
                 },
                 new Company
@@ -67,7 +67,7 @@ namespace tech_md_back.DataAccess.Repositories
                     EmployeesCount = "300-500",
                     Rating = 4.2,
                     Website = "https://www.alliedtesting.com",
-                    TechStack = "C#, SQL, Python, QA Manual, QA Automation",
+                    TechStack = "C#;SQL;Python;QA Manual;QA Automation",
                     OpenPositions = 2
                 },
                 new Company
@@ -79,7 +79,7 @@ namespace tech_md_back.DataAccess.Repositories
                     EmployeesCount = "100-200",
                     Rating = 4.4,
                     Website = "https://deeplace.md",
-                    TechStack = "ASP.NET Core, PostgreSQL, Angular, RxJS, DevOps, Docker",
+                    TechStack = "ASP.NET Core;PostgreSQL;Angular;RxJS;DevOps;Docker",
                     OpenPositions = 3
                 },
                 new Company
@@ -91,7 +91,7 @@ namespace tech_md_back.DataAccess.Repositories
                     EmployeesCount = "50-100",
                     Rating = 4.5,
                     Website = "https://dex.technology",
-                    TechStack = "Swift, SwiftUI, Node.js, Express, MongoDB, WebSocket",
+                    TechStack = "Swift;SwiftUI;Node.js;Express;MongoDB;WebSocket",
                     OpenPositions = 2
                 }
             };
@@ -123,7 +123,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Мы ищем .NET разработчика для участия в разработке крупного корпоративного продукта. Вам предстоит проектировать высокопроизводительные API и интегрировать различные микросервисы.",
                     Requirements = "Отличные знания C#, ASP.NET Core, EF Core, REST API, SQL Server. Понимание принципов Clean Architecture и SOLID.",
                     Benefits = "Медицинская страховка, компенсация абонемента в спортзал, гибкий график работы, курсы и сертификация за счет компании.",
-                    TechStack = "C#, ASP.NET Core, EF Core, SQL Server, Redis",
+                    TechStack = "C#;ASP.NET Core;EF Core;SQL Server;Redis",
                     TestTaskType = TestTaskType.Algorithm,
                     TestTaskTitle = "Разработка API для библиотеки",
                     TestTaskDescription = "Напишите REST API метод для поиска книг. Необходимо поддержать фильтрацию по жанру, автору и году издания, а также пагинацию. Напишите код функции filterBooks.",
@@ -146,7 +146,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Ищем увлеченного frontend-разработчика на проект по созданию современной аналитической панели управления для финансовых директоров.",
                     Requirements = "Опыт коммерческой разработки от 1 года, уверенные знания React, TypeScript, HTML/CSS, опыт работы с Redux Toolkit.",
                     Benefits = "Курсы английского языка, профессиональный рост, современный офис в центре города.",
-                    TechStack = "React, TypeScript, Redux Toolkit, Tailwind CSS, Webpack",
+                    TechStack = "React;TypeScript;Redux Toolkit;Tailwind CSS;Webpack",
                     TestTaskType = TestTaskType.LiveCoding,
                     TestTaskTitle = "Реализация списка задач с фильтрацией",
                     TestTaskDescription = "Создайте React-компонент, который отображает список задач, позволяет добавлять новые задачи, отмечать их выполненными и фильтровать (Все, Активные, Выполненные). Напишите код функции filterTodos.",
@@ -169,7 +169,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Приглашаем опытного инженера по автоматизации тестирования для покрытия автотестами веб-сервисов и API нашей системы.",
                     Requirements = "Знание C#, NUnit, Selenium WebDriver, опыт построения CI/CD пайплайнов и работы с базами данных.",
                     Benefits = "Удаленная работа или офис на выбор, отличный соцпакет, 25 дней оплачиваемого отпуска.",
-                    TechStack = "C#, Selenium, NUnit, SpecFlow, Jenkins",
+                    TechStack = "C#;Selenium;NUnit;SpecFlow;Jenkins",
                     TestTaskType = TestTaskType.Project,
                     TestTaskTitle = "Автоматизация тестирования корзины",
                     TestTaskDescription = "Напишите проект автоматизации на Selenium + NUnit/C# для проверки добавления товаров в корзину интернет-магазина.",
@@ -194,7 +194,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Ищем QA инженера для проведения ручного и полуавтоматизированного тестирования финансовых систем и API.",
                     Requirements = "Понимание процессов тестирования, опыт работы с SQL, Postman, составления тест-кейсов и баг-репортов.",
                     Benefits = "Бесплатное обучение автоматизации тестирования, корпоративный транспорт, гибкое начало рабочего дня.",
-                    TechStack = "SQL, Postman, Jira, Confluence",
+                    TechStack = "SQL;Postman;Jira;Confluence",
                     TestTaskType = TestTaskType.Algorithm,
                     TestTaskTitle = "Нахождение дубликатов в массиве",
                     TestTaskDescription = "Напишите функцию findDuplicates, которая находит дубликаты в массиве чисел. Возвращаемый результат должен быть отсортирован по возрастанию.",
@@ -217,7 +217,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Отличная возможность для выпускников вузов начать карьеру в сфере разработки ПО. Мы обучаем и помогаем развиваться профессионально.",
                     Requirements = "Базовые знания C#, понимание ООП, структур данных и базовых алгоритмов. Желание учиться.",
                     Benefits = "Наставничество с первого дня, быстрый карьерный рост, медицинская страховка.",
-                    TechStack = "C#, .NET, MS SQL Server, Git",
+                    TechStack = "C#;.NET;MS SQL Server;Git",
                     TestTaskType = TestTaskType.Algorithm,
                     TestTaskTitle = "Слияние двух отсортированных массивов",
                     TestTaskDescription = "Напишите функцию mergeSortedArrays для слияния двух отсортированных числовых массивов в один отсортированный массив.",
@@ -242,7 +242,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Мы разрабатываем крупные проекты государственного значения и финтех-решения. Ищем сильного бэкенд-разработчика на ASP.NET Core.",
                     Requirements = "Глубокие знания ASP.NET Core API, EF Core, PostgreSQL, паттернов проектирования, опыт оптимизации запросов.",
                     Benefits = "Стабильность, полностью официальное трудоустройство, премии по результатам проектов.",
-                    TechStack = "ASP.NET Core, PostgreSQL, Dapper, Redis, Docker",
+                    TechStack = "ASP.NET Core;PostgreSQL;Dapper;Redis;Docker",
                     TestTaskType = TestTaskType.Project,
                     TestTaskTitle = "Сервис сокращения ссылок",
                     TestTaskDescription = "Разработайте сервис на ASP.NET Core, который принимает длинный URL и возвращает короткий. Должна быть сохранена статистика переходов.",
@@ -265,7 +265,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Ищем разработчика для поддержки и развития интерфейсов государственных и банковских систем на Angular.",
                     Requirements = "Отличные знания Angular, TypeScript, RxJS, адаптивной верстки, опыт работы со стейт-менеджерами.",
                     Benefits = "Просторный офис, дружная команда, участие в ИТ-конференциях за счет компании.",
-                    TechStack = "Angular, RxJS, NgRx, TypeScript, SCSS",
+                    TechStack = "Angular;RxJS;NgRx;TypeScript;SCSS",
                     TestTaskType = TestTaskType.Algorithm,
                     TestTaskTitle = "Форматирование валюты",
                     TestTaskDescription = "Напишите функцию formatCurrency для красивого форматирования числовых значений валюты в молдавских леях (MDL).",
@@ -288,7 +288,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Ищем инженера для оптимизации облачной инфраструктуры и построения стабильных пайплайнов доставки кода в прод.",
                     Requirements = "Опыт работы с Docker, Kubernetes, CI/CD (GitLab/GitHub Actions), Linux-администрированием и мониторингом.",
                     Benefits = "Полностью удаленная работа, гибкий график, современная рабочая техника за счет компании.",
-                    TechStack = "Docker, Kubernetes, GitLab CI, Prometheus, AWS",
+                    TechStack = "Docker;Kubernetes;GitLab CI;Prometheus;AWS",
                     TestTaskType = TestTaskType.Project,
                     TestTaskTitle = "Настройка CI/CD пайплайна",
                     TestTaskDescription = "Напишите конфигурационный файл CI/CD для автоматической сборки, тестирования и деплоя контейнеризованного Node.js приложения.",
@@ -313,7 +313,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Ищем iOS разработчика для участия в создании стильного мобильного приложения в сфере e-commerce.",
                     Requirements = "Опыт коммерческой iOS разработки от 2 лет, Swift, SwiftUI, понимание принципов Clean Architecture и Combine.",
                     Benefits = "Уютный офис в центре, печеньки, PlayStation, гибкий график, отсутствие бюрократии.",
-                    TechStack = "Swift, SwiftUI, Combine, SPM",
+                    TechStack = "Swift;SwiftUI;Combine;SPM",
                     TestTaskType = TestTaskType.Project,
                     TestTaskTitle = "Клиент погоды на SwiftUI",
                     TestTaskDescription = "Создайте одностраничное приложение погоды, загружающее данные из открытого API и отображающее текущую температуру и прогноз на 5 дней.",
@@ -336,7 +336,7 @@ namespace tech_md_back.DataAccess.Repositories
                     Description = "Разрабатываем высоконагруженные API для мобильных приложений и веба. Ищем NodeJS разработчика в команду бэкенда.",
                     Requirements = "Знание JavaScript/TypeScript, Express/NestJS, опыт работы с MongoDB/PostgreSQL и WebSocket.",
                     Benefits = "Работа в международных проектах, профессиональное развитие, частичная компенсация обучения.",
-                    TechStack = "Node.js, TypeScript, NestJS, MongoDB, WebSocket",
+                    TechStack = "Node.js;TypeScript;NestJS;MongoDB;WebSocket",
                     TestTaskType = TestTaskType.LiveCoding,
                     TestTaskTitle = "Подсчет уникальных сообщений",
                     TestTaskDescription = "Реализуйте функцию countUniqueUsers, возвращающую количество уникальных пользователей из истории чата на WebSocket.",

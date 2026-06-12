@@ -14,6 +14,20 @@ namespace tech_md_back.DataAccess.Repositories
     {
         public static void Seed(AppDbContext db)
         {
+            // Очистка старых некорректных демонстрационных данных
+            if (db.Companies.Any(c => c.Logo != null && c.Logo.Contains("http")))
+            {
+                db.Applications.RemoveRange(db.Applications);
+                db.Jobs.RemoveRange(db.Jobs);
+                db.Companies.RemoveRange(db.Companies);
+                
+                var demoCompanyNames = new[] { "Endava", "Allied Testing", "Deeplace", "Dex Technology" };
+                var demoTasks = db.Tasks.Where(t => demoCompanyNames.Contains(t.CompanyName));
+                db.Tasks.RemoveRange(demoTasks);
+                
+                db.SaveChanges();
+            }
+
             // Проверка идемпотентности
             if (db.Companies.Any() && db.Jobs.Any())
             {
@@ -26,7 +40,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Endava",
-                    Logo = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=128&h=128&fit=crop",
+                    Logo = "💻",
                     Description = "Endava — ведущая международная IT-компания, предоставляющая услуги по проектированию, разработке и поддержке программного обеспечения. Мы помогаем клиентам осуществлять цифровую трансформацию бизнеса.",
                     Location = "Кишинев",
                     EmployeesCount = "1000+",
@@ -38,7 +52,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Allied Testing",
-                    Logo = "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=128&h=128&fit=crop",
+                    Logo = "🛡️",
                     Description = "Allied Testing — специализированная компания по обеспечению качества (QA) и тестированию программного обеспечения, сфокусированная в основном на финансовой индустрии и сложных распределенных системах.",
                     Location = "Кишинев",
                     EmployeesCount = "300-500",
@@ -50,7 +64,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Deeplace",
-                    Logo = "https://images.unsplash.com/photo-1551434678-e076c223a692?w=128&h=128&fit=crop",
+                    Logo = "🏦",
                     Description = "Deeplace — системный интегратор и разработчик сложных программных решений в области финтех, корпоративного сектора и электронного правительства (e-Government) в Молдове.",
                     Location = "Кишинев",
                     EmployeesCount = "100-200",
@@ -62,7 +76,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Dex Technology",
-                    Logo = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=128&h=128&fit=crop",
+                    Logo = "📱",
                     Description = "Dex Technology специализируется на создании инновационных мобильных и веб-приложений. Мы разрабатываем масштабируемые API, стильные интерфейсы и системы реального времени.",
                     Location = "Кишинев",
                     EmployeesCount = "50-100",

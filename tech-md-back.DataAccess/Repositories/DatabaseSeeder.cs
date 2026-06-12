@@ -14,8 +14,8 @@ namespace tech_md_back.DataAccess.Repositories
     {
         public static void Seed(AppDbContext db)
         {
-            // Очистка старых некорректных демонстрационных данных
-            if (db.Companies.Any(c => c.Logo != null && c.Logo.Contains("http")))
+            // Очистка старых демонстрационных данных с эмодзи или старыми Unsplash-ссылками
+            if (db.Companies.Any(c => c.Logo == "💻" || c.Logo == "🛡️" || c.Logo == "🏦" || c.Logo == "📱" || (c.Logo != null && c.Logo.Contains("unsplash"))))
             {
                 db.Applications.RemoveRange(db.Applications);
                 db.Jobs.RemoveRange(db.Jobs);
@@ -40,7 +40,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Endava",
-                    Logo = "💻",
+                    Logo = "https://companieslogo.com/img/orig/DAVA-d4ea9241.png?t=1720244491",
                     Description = "Endava — ведущая международная IT-компания, предоставляющая услуги по проектированию, разработке и поддержке программного обеспечения. Мы помогаем клиентам осуществлять цифровую трансформацию бизнеса.",
                     Location = "Кишинев",
                     EmployeesCount = "1000+",
@@ -52,8 +52,8 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Allied Testing",
-                    Logo = "🛡️",
-                    Description = "Allied Testing — специализированная компания по обеспечению качества (QA) и тестированию программного обеспечения, сфокусированная в основном на финансовой индустрии и сложных распределенных системах.",
+                    Logo = "https://scontent.fkiv2-1.fna.fbcdn.net/v/t39.30808-6/302502782_570878041499042_8835694456949425438_n.jpg?stp=dst-jpg_tt6&cstp=mx580x580&ctp=s580x580&_nc_cat=106&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=27COBl1KE6sQ7kNvwFNicFF&_nc_oc=AdqLvd9SIpvsfm9TkNr9KCtP5qJEgq5E5_9JiQgEqNuVb0UMShSYAAR8JYyHfTm06TQ&_nc_zt=23&_nc_ht=scontent.fkiv2-1.fna&_nc_gid=j2a6WEaauXtpBepUcjejTg&_nc_ss=7b289&oh=00_Af_hIYaiR9Jf1GfGzFb-Ebl40xQFLXK6KuniNh0SjQQBRA&oe=6A311545",
+                    Description = "Allied Testing — специализированная компания по обеспечению качества (QA) и тестированию программного обеспечения, сфокусированная в основном на финансовой индуствии и сложных распределенных системах.",
                     Location = "Кишинев",
                     EmployeesCount = "300-500",
                     Rating = 4.2,
@@ -64,7 +64,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Deeplace",
-                    Logo = "🏦",
+                    Logo = "https://cdn.brandfetch.io/idJNGOQ024/w/512/h/512/theme/dark/icon.png?c=1bxid64Mup7aczewSAYMX&t=1780668748573",
                     Description = "Deeplace — системный интегратор и разработчик сложных программных решений в области финтех, корпоративного сектора и электронного правительства (e-Government) в Молдове.",
                     Location = "Кишинев",
                     EmployeesCount = "100-200",
@@ -76,7 +76,7 @@ namespace tech_md_back.DataAccess.Repositories
                 new Company
                 {
                     Name = "Dex Technology",
-                    Logo = "📱",
+                    Logo = "https://media.licdn.com/dms/image/v2/C4E0BAQGOHPgGncniYQ/company-logo_200_200/company-logo_200_200/0/1630584372225/dextechnology_logo?e=2147483647&v=beta&t=-LeqNnInrKo_iQSAWyc12jFzhPrp1VnNXhVExcMoI2w",
                     Description = "Dex Technology специализируется на создании инновационных мобильных и веб-приложений. Мы разрабатываем масштабируемые API, стильные интерфейсы и системы реального времени.",
                     Location = "Кишинев",
                     EmployeesCount = "50-100",

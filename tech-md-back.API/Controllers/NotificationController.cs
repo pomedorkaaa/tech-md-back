@@ -1,7 +1,9 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Notification;
 
@@ -12,12 +14,12 @@ namespace tech_md_back.API.Controllers
     [Authorize]
     public class NotificationController : ControllerBase
     {
-        private readonly INotificationService _notificationService;
+        private readonly INotificationAction _notificationAction;
         private readonly IMapper _mapper;
 
-        public NotificationController(INotificationService notificationService, IMapper mapper)
+        public NotificationController(INotificationAction notificationAction, IMapper mapper)
         {
-            _notificationService = notificationService;
+            _notificationAction = notificationAction;
             _mapper = mapper;
         }
 
@@ -28,14 +30,14 @@ namespace tech_md_back.API.Controllers
         public async Task<IActionResult> GetMyNotifications()
         {
             if (CurrentUserId == null) return Unauthorized();
-            var notifications = await _notificationService.GetUserNotificationsAsync(CurrentUserId.Value);
+            var notifications = await _notificationAction.GetUserNotificationsAsyncAction(CurrentUserId.Value);
             return Ok(_mapper.Map<IEnumerable<NotificationResponseData>>(notifications));
         }
 
         [HttpPost("{id}/read")]
         public async Task<IActionResult> MarkAsRead(int id)
         {
-            await _notificationService.MarkAsReadAsync(id);
+            await _notificationAction.MarkAsReadAsyncAction(notificationId: id);
             return Ok();
         }
 
@@ -53,7 +55,7 @@ namespace tech_md_back.API.Controllers
                 return BadRequest(new { Message = "Message is required" });
 
             var title = string.IsNullOrWhiteSpace(request.Title) ? "Уведомление от администрации" : request.Title;
-            await _notificationService.SendBroadcastAsync(title, request.Message);
+            await _notificationAction.SendBroadcastAsyncAction(title, request.Message);
             return Ok();
         }
     }

@@ -43,35 +43,33 @@ builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddScoped<ITestResultRepository, TestResultRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
-// Services
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<ICompanyService, CompanyService>();
-builder.Services.AddScoped<IJobService, JobService>();
-builder.Services.AddScoped<ITaskService, TaskService>();
-builder.Services.AddScoped<IApplicationService, ApplicationService>();
-builder.Services.AddScoped<IConversationService, ConversationService>();
-builder.Services.AddScoped<IMessageService, MessageService>();
-builder.Services.AddScoped<ITestResultService, TestResultService>();
-builder.Services.AddScoped<ISavedSnippetService, SavedSnippetService>();
-builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
+// Services (Action / Flow)
+builder.Services.AddScoped<IUserAction, UserFlow>();
+builder.Services.AddScoped<ICompanyAction, CompanyFlow>();
+builder.Services.AddScoped<IJobAction, JobFlow>();
+builder.Services.AddScoped<ITaskAction, TaskFlow>();
+builder.Services.AddScoped<IApplicationAction, ApplicationFlow>();
+builder.Services.AddScoped<IConversationAction, ConversationFlow>();
+builder.Services.AddScoped<IMessageAction, MessageFlow>();
+builder.Services.AddScoped<ITestResultAction, TestResultFlow>();
+builder.Services.AddScoped<ISavedSnippetAction, SavedSnippetFlow>();
+builder.Services.AddScoped<IActivityLogAction, ActivityLogFlow>();
+builder.Services.AddScoped<IEmailAction, EmailFlow>();
+builder.Services.AddScoped<INotificationAction, NotificationFlow>();
+builder.Services.AddScoped<IAdminAction, AdminFlow>();
+builder.Services.AddScoped<ICodeRunnerAction, CodeRunnerFlow>();
+builder.Services.AddScoped<IOAuthAction, OAuthFlow>();
 
-// Auth services
+// Auth options
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
-// New services
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IAdminService, AdminService>();
-builder.Services.AddScoped<ICodeRunner, CodeRunner>();
-
 // Email and OAuth options
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.Configure<OAuthOptions>(builder.Configuration.GetSection("OAuth"));
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<IOAuthService, OAuthService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(_ => { }, typeof(UserProfile).Assembly);

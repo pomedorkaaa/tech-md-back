@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Domain.Entities;
 using tech_md_back.BusinessLogic.Interface;
@@ -12,19 +13,19 @@ namespace tech_md_back.BusinessLogic.Core.Notification
     {
         protected readonly INotificationRepository _notificationRepository;
         protected readonly IUserRepository _userRepository;
-        protected readonly IEmailService _emailService;
+        protected readonly IEmailAction _emailAction;
 
         public NotificationActions(
             INotificationRepository notificationRepository,
             IUserRepository userRepository,
-            IEmailService emailService)
+            IEmailAction emailAction)
         {
             _notificationRepository = notificationRepository;
             _userRepository = userRepository;
-            _emailService = emailService;
+            _emailAction = emailAction;
         }
 
-        protected async Task ExecuteSendNotificationAsyncAction(int userId, string title, string message)
+        protected async System.Threading.Tasks.Task ExecuteSendNotificationAsyncAction(int userId, string title, string message)
         {
             var notification = new Domain.Entities.Notification
             {
@@ -38,7 +39,7 @@ namespace tech_md_back.BusinessLogic.Core.Notification
             await _notificationRepository.CreateAsync(notification);
         }
 
-        protected async Task ExecuteSendBroadcastAsyncAction(string title, string message)
+        protected async System.Threading.Tasks.Task ExecuteSendBroadcastAsyncAction(string title, string message)
         {
             var users = await _userRepository.GetAllAsync();
             var now = DateTime.UtcNow;
@@ -56,7 +57,7 @@ namespace tech_md_back.BusinessLogic.Core.Notification
             }
         }
 
-        protected async Task ExecuteMarkAsReadAsyncAction(int notificationId)
+        protected async System.Threading.Tasks.Task ExecuteMarkAsReadAsyncAction(int notificationId)
         {
             var notification = await _notificationRepository.GetByIdAsync(notificationId);
             if (notification != null)

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Domain.Enums;
 using tech_md_back.Models.Task;
@@ -10,18 +12,18 @@ namespace tech_md_back.API.Controllers
     [ApiController]
     public class TaskController : ControllerBase
     {
-        private readonly ITaskService _taskService;
+        private readonly ITaskAction _taskAction;
 
-        public TaskController(ITaskService taskService)
+        public TaskController(ITaskAction taskAction)
         {
-            _taskService = taskService;
+            _taskAction = taskAction;
         }
 
         [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
-            var tasks = await _taskService.GetAllAsync();
+            var tasks = await _taskAction.GetAllAsyncAction();
             return Ok(tasks);
         }
 
@@ -29,7 +31,7 @@ namespace tech_md_back.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
         {
-            var task = await _taskService.GetByIdAsync(id);
+            var task = await _taskAction.GetByIdAsyncAction(id);
             return task == null ? NotFound() : Ok(task);
         }
 
@@ -40,7 +42,7 @@ namespace tech_md_back.API.Controllers
             if (!Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
                 return BadRequest(new { Message = $"Invalid Difficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
 
-            var created = await _taskService.CreateAsync(data);
+            var created = await _taskAction.CreateAsyncAction(data);
             return Created($"api/task/{created.Id}", created);
         }
 
@@ -51,7 +53,7 @@ namespace tech_md_back.API.Controllers
             if (data.Difficulty != null && !Enum.TryParse<Difficulty>(data.Difficulty, true, out _))
                 return BadRequest(new { Message = $"Invalid Difficulty value. Allowed: {string.Join(", ", Enum.GetNames<Difficulty>())}" });
 
-            var updated = await _taskService.UpdateAsync(id, data);
+            var updated = await _taskAction.UpdateAsyncAction(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 
@@ -59,7 +61,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Delete(int id)
         {
-            return await _taskService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _taskAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 }

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.BusinessLogic.Structure;
 using tech_md_back.DataAccess.Context;
@@ -21,7 +22,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
         protected readonly IMapper _mapper;
         protected readonly IPasswordHasher _passwordHasher;
         protected readonly ITokenService _tokenService;
-        protected readonly IEmailService _emailService;
+        protected readonly IEmailAction _emailAction;
         protected readonly AppDbContext _db;
 
         public UserActions(
@@ -29,14 +30,14 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             IMapper mapper,
             IPasswordHasher passwordHasher,
             ITokenService tokenService,
-            IEmailService emailService,
+            IEmailAction emailAction,
             AppDbContext db)
         {
             _userRepository = userRepository;
             _mapper = mapper;
             _passwordHasher = passwordHasher;
             _tokenService = tokenService;
-            _emailService = emailService;
+            _emailAction = emailAction;
             _db = db;
         }
 
@@ -71,7 +72,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             var created = await _userRepository.CreateAsync(user);
             var token = _tokenService.GenerateToken(created.Id, created.Username, created.Role.ToString());
 
-            _ = _emailService.SendEmailAsync(
+            _ = _emailAction.SendEmailAsyncAction(
                 created.Email,
                 "Welcome to TechMoldova!",
                 $"<h2>Hi, {created.Username}!</h2>" +
@@ -137,7 +138,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             user.Password = _passwordHasher.Hash(newPassword);
             await _userRepository.UpdateAsync(user);
 
-            _ = _emailService.SendEmailAsync(
+            _ = _emailAction.SendEmailAsyncAction(
                 user.Email,
                 "Your TechMoldova password was changed",
                 $"<h2>Hi, {user.Username}!</h2>" +
@@ -158,7 +159,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
 
             await _userRepository.DeleteAsync(id);
 
-            _ = _emailService.SendEmailAsync(
+            _ = _emailAction.SendEmailAsyncAction(
                 email,
                 "Your TechMoldova account has been deleted",
                 $"<h2>Hi, {username}.</h2>" +
@@ -171,7 +172,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             return true;
         }
 
-        protected async Task ExecuteRequestPasswordResetAsyncAction(string email, string frontendBaseUrl)
+        protected async System.Threading.Tasks.Task ExecuteRequestPasswordResetAsyncAction(string email, string frontendBaseUrl)
         {
             var user = await _userRepository.GetByEmailAsync(email);
             if (user == null)
@@ -195,7 +196,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             await _db.SaveChangesAsync();
 
             var resetUrl = $"{frontendBaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(rawToken)}";
-            await _emailService.SendEmailAsync(
+            await _emailAction.SendEmailAsyncAction(
                 user.Email,
                 "Reset your TechMoldova password",
                 $"<h2>Hi, {user.Username}!</h2>" +
@@ -228,7 +229,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
 
             await _db.SaveChangesAsync();
 
-            _ = _emailService.SendEmailAsync(
+            _ = _emailAction.SendEmailAsyncAction(
                 token.User.Email,
                 "Your TechMoldova password was changed",
                 $"<h2>Hi, {token.User.Username}!</h2>" +

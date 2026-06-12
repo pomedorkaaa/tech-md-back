@@ -18,8 +18,8 @@ namespace tech_md_back.BusinessLogic.Functions.Auth
             ITokenService tokenService,
             IMapper mapper,
             IHttpClientFactory httpClientFactory,
-            IEmailService emailService)
-            : base(options, userRepository, tokenService, mapper, httpClientFactory, emailService)
+            IEmailAction emailAction)
+            : base(options, userRepository, tokenService, mapper, httpClientFactory, emailAction)
         {
         }
 

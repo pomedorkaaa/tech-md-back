@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
 using tech_md_back.BusinessLogic.Core.Notification;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.DataAccess.Repositories;
@@ -12,22 +13,22 @@ namespace tech_md_back.BusinessLogic.Functions.Notification
         public NotificationFlow(
             INotificationRepository notificationRepository,
             IUserRepository userRepository,
-            IEmailService emailService) // Использует IEmailService (внедренная зависимость, мы обновим внедрение DI)
-            : base(notificationRepository, userRepository, emailService)
+            IEmailAction emailAction)
+            : base(notificationRepository, userRepository, emailAction)
         {
         }
 
-        public async Task SendNotificationAsyncAction(int userId, string title, string message)
+        public async System.Threading.Tasks.Task SendNotificationAsyncAction(int userId, string title, string message)
         {
             await ExecuteSendNotificationAsyncAction(userId, title, message);
         }
 
-        public async Task SendBroadcastAsyncAction(string title, string message)
+        public async System.Threading.Tasks.Task SendBroadcastAsyncAction(string title, string message)
         {
             await ExecuteSendBroadcastAsyncAction(title, message);
         }
 
-        public async Task MarkAsReadAsyncAction(int notificationId)
+        public async System.Threading.Tasks.Task MarkAsReadAsyncAction(int notificationId)
         {
             await ExecuteMarkAsReadAsyncAction(notificationId);
         }

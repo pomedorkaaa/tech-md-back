@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Conversation;
 
@@ -11,11 +12,11 @@ namespace tech_md_back.API.Controllers
     [Authorize]
     public class ConversationController : ControllerBase
     {
-        private readonly IConversationService _conversationService;
+        private readonly IConversationAction _conversationAction;
 
-        public ConversationController(IConversationService conversationService)
+        public ConversationController(IConversationAction conversationAction)
         {
-            _conversationService = conversationService;
+            _conversationAction = conversationAction;
         }
 
         private int? CurrentUserId =>
@@ -27,14 +28,14 @@ namespace tech_md_back.API.Controllers
         public async Task<IActionResult> GetByUser(int userId)
         {
             if (!IsAdminOrEmployer && CurrentUserId != userId) return Forbid();
-            var conversations = await _conversationService.GetByUserAsync(userId);
+            var conversations = await _conversationAction.GetByUserAsyncAction(userId);
             return Ok(conversations);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var conversation = await _conversationService.GetByIdAsync(id);
+            var conversation = await _conversationAction.GetByIdAsyncAction(id);
             if (conversation == null) return NotFound();
             if (!IsAdminOrEmployer && CurrentUserId != conversation.UserId) return Forbid();
             return Ok(conversation);
@@ -45,7 +46,7 @@ namespace tech_md_back.API.Controllers
         {
             if (CurrentUserId == null) return Unauthorized();
             data.UserId = CurrentUserId.Value;
-            var created = await _conversationService.CreateAsync(data);
+            var created = await _conversationAction.CreateAsyncAction(data);
             return Created($"api/conversation/{created.Id}", created);
         }
 
@@ -53,7 +54,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            return await _conversationService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _conversationAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 }

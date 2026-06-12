@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using MimeKit;
 using System;
 using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
 using tech_md_back.BusinessLogic.Structure;
 
 namespace tech_md_back.BusinessLogic.Core.Notification
@@ -20,7 +21,7 @@ namespace tech_md_back.BusinessLogic.Core.Notification
             _logger = logger;
         }
 
-        protected async Task ExecuteSendEmailAsyncAction(string to, string subject, string body)
+        protected async System.Threading.Tasks.Task ExecuteSendEmailAsyncAction(string to, string subject, string body)
         {
             if (string.IsNullOrWhiteSpace(to))
             {

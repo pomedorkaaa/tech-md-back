@@ -12,11 +12,11 @@ namespace tech_md_back.API.Controllers
     [Authorize]
     public class MessageController : ControllerBase
     {
-        private readonly IMessageService _messageService;
+        private readonly IMessageAction _messageAction;
 
-        public MessageController(IMessageService messageService)
+        public MessageController(IMessageAction messageAction)
         {
-            _messageService = messageService;
+            _messageAction = messageAction;
         }
 
         private int? CurrentUserId =>
@@ -25,7 +25,7 @@ namespace tech_md_back.API.Controllers
         [HttpGet("conversation/{conversationId}")]
         public async Task<IActionResult> GetByConversation(int conversationId)
         {
-            var messages = await _messageService.GetByConversationAsync(conversationId);
+            var messages = await _messageAction.GetByConversationAsyncAction(conversationId);
             return Ok(messages);
         }
 
@@ -36,14 +36,14 @@ namespace tech_md_back.API.Controllers
             // Force senderId to current user
             data.SenderId = CurrentUserId.Value;
 
-            var created = await _messageService.CreateAsync(data);
+            var created = await _messageAction.CreateAsyncAction(data);
             return Created($"api/message/{created.Id}", created);
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] MessageUpdateData data)
         {
-            var updated = await _messageService.UpdateAsync(id, data);
+            var updated = await _messageAction.UpdateAsyncAction(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 
@@ -51,7 +51,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            return await _messageService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _messageAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 }

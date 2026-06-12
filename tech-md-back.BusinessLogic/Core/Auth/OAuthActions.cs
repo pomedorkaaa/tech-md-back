@@ -24,7 +24,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
         protected readonly ITokenService _tokenService;
         protected readonly IMapper _mapper;
         protected readonly IHttpClientFactory _httpClientFactory;
-        protected readonly IEmailService _emailService;
+        protected readonly IEmailAction _emailAction;
 
         public OAuthActions(
             IOptions<OAuthOptions> options,
@@ -32,14 +32,14 @@ namespace tech_md_back.BusinessLogic.Core.Auth
             ITokenService tokenService,
             IMapper mapper,
             IHttpClientFactory httpClientFactory,
-            IEmailService emailService)
+            IEmailAction emailAction)
         {
             _options = options.Value;
             _userRepository = userRepository;
             _tokenService = tokenService;
             _mapper = mapper;
             _httpClientFactory = httpClientFactory;
-            _emailService = emailService;
+            _emailAction = emailAction;
         }
 
         protected string ExecuteBuildAuthorizationUrlAction(string provider, string? state = null)
@@ -89,7 +89,7 @@ namespace tech_md_back.BusinessLogic.Core.Auth
                 };
                 user = await _userRepository.CreateAsync(user);
 
-                _ = _emailService.SendEmailAsync(
+                _ = _emailAction.SendEmailAsyncAction(
                     user.Email,
                     "Welcome to TechMoldova!",
                     $"<h2>Hi, {user.Username}!</h2>" +

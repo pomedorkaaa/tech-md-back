@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.SavedSnippet;
 
@@ -11,11 +12,11 @@ namespace tech_md_back.API.Controllers
     [Authorize]
     public class SavedSnippetController : ControllerBase
     {
-        private readonly ISavedSnippetService _savedSnippetService;
+        private readonly ISavedSnippetAction _savedSnippetAction;
 
-        public SavedSnippetController(ISavedSnippetService savedSnippetService)
+        public SavedSnippetController(ISavedSnippetAction savedSnippetAction)
         {
-            _savedSnippetService = savedSnippetService;
+            _savedSnippetAction = savedSnippetAction;
         }
 
         private int? CurrentUserId =>
@@ -27,7 +28,7 @@ namespace tech_md_back.API.Controllers
         public async Task<IActionResult> GetByUser(int userId)
         {
             if (!IsAdmin && CurrentUserId != userId) return Forbid();
-            var snippets = await _savedSnippetService.GetByUserAsync(userId);
+            var snippets = await _savedSnippetAction.GetByUserAsyncAction(userId);
             return Ok(snippets);
         }
 
@@ -38,24 +39,24 @@ namespace tech_md_back.API.Controllers
             // Force userId to current user
             data.UserId = CurrentUserId.Value;
 
-            var created = await _savedSnippetService.CreateAsync(data);
+            var created = await _savedSnippetAction.CreateAsyncAction(data);
             return Created($"api/snippet/{created.Id}", created);
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] SavedSnippetUpdateData data)
         {
-            var updated = await _savedSnippetService.UpdateAsync(id, data);
+            var updated = await _savedSnippetAction.UpdateAsyncAction(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var ownerId = await _savedSnippetService.GetOwnerIdAsync(id);
+            var ownerId = await _savedSnippetAction.GetOwnerIdAsyncAction(id);
             if (ownerId == null) return NotFound();
             if (!IsAdmin && CurrentUserId != ownerId) return Forbid();
-            return await _savedSnippetService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _savedSnippetAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 }

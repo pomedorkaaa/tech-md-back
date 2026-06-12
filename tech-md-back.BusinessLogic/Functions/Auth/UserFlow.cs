@@ -1,6 +1,7 @@
 using AutoMapper;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
 using tech_md_back.BusinessLogic.Core.Auth;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.BusinessLogic.Structure;
@@ -17,9 +18,9 @@ namespace tech_md_back.BusinessLogic.Functions.Auth
             IMapper mapper,
             IPasswordHasher passwordHasher,
             ITokenService tokenService,
-            IEmailService emailService,
+            IEmailAction emailAction,
             AppDbContext db)
-            : base(userRepository, mapper, passwordHasher, tokenService, emailService, db)
+            : base(userRepository, mapper, passwordHasher, tokenService, emailAction, db)
         {
         }
 
@@ -58,7 +59,7 @@ namespace tech_md_back.BusinessLogic.Functions.Auth
             return await ExecuteDeleteAsyncAction(id);
         }
 
-        public async Task RequestPasswordResetAsyncAction(string email, string frontendBaseUrl)
+        public async System.Threading.Tasks.Task RequestPasswordResetAsyncAction(string email, string frontendBaseUrl)
         {
             await ExecuteRequestPasswordResetAsyncAction(email, frontendBaseUrl);
         }

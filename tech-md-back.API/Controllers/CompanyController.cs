@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.Models.Company;
 
@@ -9,18 +10,18 @@ namespace tech_md_back.API.Controllers
     [ApiController]
     public class CompanyController : ControllerBase
     {
-        private readonly ICompanyService _companyService;
+        private readonly ICompanyAction _companyAction;
 
-        public CompanyController(ICompanyService companyService)
+        public CompanyController(ICompanyAction companyAction)
         {
-            _companyService = companyService;
+            _companyAction = companyAction;
         }
 
         [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
-            var companies = await _companyService.GetAllAsync();
+            var companies = await _companyAction.GetAllAsyncAction();
             return Ok(companies);
         }
 
@@ -28,7 +29,7 @@ namespace tech_md_back.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
         {
-            var company = await _companyService.GetByIdAsync(id);
+            var company = await _companyAction.GetByIdAsyncAction(id);
             return company == null ? NotFound() : Ok(company);
         }
 
@@ -36,7 +37,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Create([FromBody] CompanyCreateData data)
         {
-            var created = await _companyService.CreateAsync(data);
+            var created = await _companyAction.CreateAsyncAction(data);
             return Created($"api/company/{created.Id}", created);
         }
 
@@ -44,7 +45,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Update(int id, [FromBody] CompanyUpdateData data)
         {
-            var updated = await _companyService.UpdateAsync(id, data);
+            var updated = await _companyAction.UpdateAsyncAction(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 
@@ -52,7 +53,7 @@ namespace tech_md_back.API.Controllers
         [Authorize(Roles = "Admin,Employer")]
         public async Task<IActionResult> Delete(int id)
         {
-            return await _companyService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _companyAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 }

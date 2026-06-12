@@ -14,24 +14,24 @@ namespace tech_md_back.API.Controllers
     [Authorize(Roles = "Admin")]
     public class ActivityLogController : ControllerBase
     {
-        private readonly IActivityLogService _activityLogService;
+        private readonly IActivityLogAction _activityLogAction;
 
-        public ActivityLogController(IActivityLogService activityLogService)
+        public ActivityLogController(IActivityLogAction activityLogAction)
         {
-            _activityLogService = activityLogService;
+            _activityLogAction = activityLogAction;
         }
 
         [HttpGet("all")]
         public async Task<IActionResult> GetAll()
         {
-            var logs = await _activityLogService.GetAllAsync();
+            var logs = await _activityLogAction.GetAllAsyncAction();
             return Ok(logs);
         }
 
         [HttpGet("user/{userId}")]
         public async Task<IActionResult> GetByUser(int userId)
         {
-            var logs = await _activityLogService.GetByUserAsync(userId);
+            var logs = await _activityLogAction.GetByUserAsyncAction(userId);
             return Ok(logs);
         }
 
@@ -41,7 +41,7 @@ namespace tech_md_back.API.Controllers
             if (!Enum.TryParse<ActivityType>(request.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<ActivityType>())}" });
 
-            var created = await _activityLogService.CreateAsync(request.Action, request.UserId, request.Type);
+            var created = await _activityLogAction.CreateAsyncAction(request.Action, request.UserId, request.Type);
             return Created($"api/activitylog/{created.Id}", created);
         }
 
@@ -51,14 +51,14 @@ namespace tech_md_back.API.Controllers
             if (data.Type != null && !Enum.TryParse<ActivityType>(data.Type, true, out _))
                 return BadRequest(new { Message = $"Invalid Type value. Allowed: {string.Join(", ", Enum.GetNames<ActivityType>())}" });
 
-            var updated = await _activityLogService.UpdateAsync(id, data);
+            var updated = await _activityLogAction.UpdateAsyncAction(id, data);
             return updated == null ? NotFound() : Ok(updated);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            return await _activityLogService.DeleteAsync(id) ? NoContent() : NotFound();
+            return await _activityLogAction.DeleteAsyncAction(id) ? NoContent() : NotFound();
         }
     }
 

@@ -14,8 +14,17 @@ namespace tech_md_back.DataAccess.Repositories
     {
         public static void Seed(AppDbContext db)
         {
-            // Очистка старых демонстрационных данных с эмодзи или старыми Unsplash-ссылками
-            if (db.Companies.Any(c => c.Logo == "💻" || c.Logo == "🛡️" || c.Logo == "🏦" || c.Logo == "📱" || (c.Logo != null && c.Logo.Contains("unsplash"))))
+            // Очистка старых демонстрационных данных с эмодзи или старыми Unsplash-ссылками, либо если логотипы не совпадают с новыми
+            bool needsReSeed = db.Companies.Any(c => 
+                c.Logo == "💻" || c.Logo == "🛡️" || c.Logo == "🏦" || c.Logo == "📱" || 
+                (c.Logo != null && c.Logo.Contains("unsplash")) ||
+                (c.Name == "Endava" && c.Logo != "https://companieslogo.com/img/orig/DAVA-d4ea9241.png?t=1720244491") ||
+                (c.Name == "Allied Testing" && (c.Logo == null || !c.Logo.Contains("302502782_570878041499042_8835694456949425438_n"))) ||
+                (c.Name == "Deeplace" && (c.Logo == null || !c.Logo.Contains("idJNGOQ024"))) ||
+                (c.Name == "Dex Technology" && (c.Logo == null || !c.Logo.Contains("dextechnology_logo")))
+            );
+
+            if (needsReSeed)
             {
                 db.Applications.RemoveRange(db.Applications);
                 db.Jobs.RemoveRange(db.Jobs);

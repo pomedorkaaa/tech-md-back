@@ -175,6 +175,9 @@ using (var scope = app.Services.CreateScope())
 
     // Seed sandbox challenges (English-only canonical copy).
     tech_md_back.DataAccess.Repositories.SandboxTaskSeeder.Seed(db);
+
+    // Seed companies, jobs, and tasks (Russian-language demo copy).
+    tech_md_back.DataAccess.Repositories.DatabaseSeeder.Seed(db);
 }
 
 app.UseCors("AllowReactApp");

@@ -1,86 +1,45 @@
 using AutoMapper;
-using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using tech_md_back.BusinessLogic.Core.Admin;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.DataAccess.Context;
 using tech_md_back.DataAccess.Repositories;
-using tech_md_back.Domain.Entities;
-using tech_md_back.Models.User;
 using tech_md_back.Models.ActivityLog;
+using tech_md_back.Models.User;
 
 namespace tech_md_back.BusinessLogic.Functions.Admin
 {
-    public class AdminService : IAdminService
+    public class AdminFlow : AdminActions, IAdminAction
     {
-        private readonly IUserRepository _userRepository;
-        private readonly ICompanyRepository _companyRepository;
-        private readonly IJobRepository _jobRepository;
-        private readonly AppDbContext _context;
-        private readonly IMapper _mapper;
-
-        public AdminService(
+        public AdminFlow(
             IUserRepository userRepository,
             ICompanyRepository companyRepository,
             IJobRepository jobRepository,
             AppDbContext context,
             IMapper mapper)
+            : base(userRepository, companyRepository, jobRepository, context, mapper)
         {
-            _userRepository = userRepository;
-            _companyRepository = companyRepository;
-            _jobRepository = jobRepository;
-            _context = context;
-            _mapper = mapper;
         }
 
-        public async System.Threading.Tasks.Task<IEnumerable<UserResponseData>> GetUsersAsync()
+        public async Task<IEnumerable<UserResponseData>> GetUsersAsyncAction()
         {
-            var users = await _userRepository.GetAllAsync();
-            return _mapper.Map<IEnumerable<UserResponseData>>(users);
+            return await ExecuteGetUsersAsyncAction();
         }
 
-        public async System.Threading.Tasks.Task<AdminStatisticsResponse> GetStatisticsAsync()
+        public async Task<AdminStatisticsResponse> GetStatisticsAsyncAction()
         {
-            var users = await _userRepository.GetAllAsync();
-            var companies = await _companyRepository.GetAllAsync();
-            var jobs = await _jobRepository.GetAllAsync();
-            var totalApplications = await _context.Applications.CountAsync();
-            var totalLogs = await _context.ActivityLogs.CountAsync();
-
-            return new AdminStatisticsResponse
-            {
-                TotalUsers = users.Count(),
-                TotalCompanies = companies.Count(),
-                TotalJobs = jobs.Count(),
-                TotalApplications = totalApplications,
-                TotalActivityLogs = totalLogs
-            };
+            return await ExecuteGetStatisticsAsyncAction();
         }
 
-        public async System.Threading.Tasks.Task<bool> BlockUserAsync(int userId)
+        public async Task<bool> BlockUserAsyncAction(int userId)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null) return false;
-
-            user.Verified = false;
-            await _userRepository.UpdateAsync(user);
-            return true;
+            return await ExecuteBlockUserAsyncAction(userId);
         }
 
-        public async System.Threading.Tasks.Task<IEnumerable<ActivityLogResponseData>> GetActivityLogsAsync()
+        public async Task<IEnumerable<ActivityLogResponseData>> GetActivityLogsAsyncAction()
         {
-            var logs = await _context.ActivityLogs
-                .Include(l => l.User)
-                .OrderByDescending(l => l.Timestamp)
-                .ToListAsync();
-            return _mapper.Map<IEnumerable<ActivityLogResponseData>>(logs);
+            return await ExecuteGetActivityLogsAsyncAction();
         }
-    }
-
-    public class AdminStatisticsResponse
-    {
-        public int TotalUsers { get; set; }
-        public int TotalCompanies { get; set; }
-        public int TotalJobs { get; set; }
-        public int TotalApplications { get; set; }
-        public int TotalActivityLogs { get; set; }
     }
 }

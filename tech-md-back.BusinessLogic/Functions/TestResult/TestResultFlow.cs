@@ -1,64 +1,43 @@
 using AutoMapper;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using tech_md_back.BusinessLogic.Core.TestResult;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.DataAccess.Repositories;
 using tech_md_back.Models.TestResult;
 
 namespace tech_md_back.BusinessLogic.Functions.TestResult
 {
-    public class TestResultService : ITestResultService
+    public class TestResultFlow : TestResultActions, ITestResultAction
     {
-        private readonly ITestResultRepository _repository;
-        private readonly IMapper _mapper;
-
-        public TestResultService(ITestResultRepository repository, IMapper mapper)
+        public TestResultFlow(ITestResultRepository repository, IMapper mapper)
+            : base(repository, mapper)
         {
-            _repository = repository;
-            _mapper = mapper;
         }
 
-        public async Task<IEnumerable<TestResultResponseData>> GetAllAsync()
+        public async Task<IEnumerable<TestResultResponseData>> GetAllAsyncAction()
         {
-            var results = await _repository.GetAllWithUserAsync();
-            return _mapper.Map<IEnumerable<TestResultResponseData>>(results);
+            return await ExecuteGetAllAsyncAction();
         }
 
-        public async Task<TestResultResponseData?> GetByIdAsync(int id)
+        public async Task<TestResultResponseData?> GetByIdAsyncAction(int id)
         {
-            var result = await _repository.GetByIdWithUserAsync(id);
-            return result == null ? null : _mapper.Map<TestResultResponseData>(result);
+            return await ExecuteGetByIdAsyncAction(id);
         }
 
-        public async Task<TestResultResponseData> CreateAsync(TestResultCreateData data)
+        public async Task<TestResultResponseData> CreateAsyncAction(TestResultCreateData data)
         {
-            var result = _mapper.Map<Domain.Entities.TestResult>(data);
-            var created = await _repository.CreateAsync(result);
-            var withUser = await _repository.GetByIdWithUserAsync(created.Id) ?? created;
-            return _mapper.Map<TestResultResponseData>(withUser);
+            return await ExecuteCreateAsyncAction(data);
         }
 
-        public async Task<TestResultResponseData?> UpdateAsync(int id, TestResultUpdateData data)
+        public async Task<TestResultResponseData?> UpdateAsyncAction(int id, TestResultUpdateData data)
         {
-            var result = await _repository.GetByIdAsync(id);
-            if (result == null) return null;
-
-            if (data.Score != null) result.Score = data.Score.Value;
-            if (data.MaxScore != null) result.MaxScore = data.MaxScore.Value;
-            if (data.PassedTests != null) result.PassedTests = data.PassedTests.Value;
-            if (data.TotalTests != null) result.TotalTests = data.TotalTests.Value;
-            if (data.TimeSpent != null) result.TimeSpent = data.TimeSpent;
-            if (data.Language != null) result.Language = data.Language;
-
-            var updated = await _repository.UpdateAsync(result);
-            var withUser = await _repository.GetByIdWithUserAsync(updated.Id) ?? updated;
-            return _mapper.Map<TestResultResponseData>(withUser);
+            return await ExecuteUpdateAsyncAction(id, data);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsyncAction(int id)
         {
-            var result = await _repository.GetByIdAsync(id);
-            if (result == null) return false;
-            await _repository.DeleteAsync(id);
-            return true;
+            return await ExecuteDeleteAsyncAction(id);
         }
     }
 }

@@ -1,66 +1,43 @@
 using AutoMapper;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using tech_md_back.BusinessLogic.Core.SavedSnippet;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.DataAccess.Repositories;
-using tech_md_back.Domain.Entities;
 using tech_md_back.Models.SavedSnippet;
 
 namespace tech_md_back.BusinessLogic.Functions.SavedSnippet
 {
-    public class SavedSnippetService : ISavedSnippetService
+    public class SavedSnippetFlow : SavedSnippetActions, ISavedSnippetAction
     {
-        private readonly IRepository<Domain.Entities.SavedSnippet> _repository;
-        private readonly IMapper _mapper;
-
-        public SavedSnippetService(IRepository<Domain.Entities.SavedSnippet> repository, IMapper mapper)
+        public SavedSnippetFlow(IRepository<Domain.Entities.SavedSnippet> repository, IMapper mapper)
+            : base(repository, mapper)
         {
-            _repository = repository;
-            _mapper = mapper;
         }
 
-        public async System.Threading.Tasks.Task<IEnumerable<SavedSnippetResponseData>> GetByUserAsync(int userId)
+        public async Task<IEnumerable<SavedSnippetResponseData>> GetByUserAsyncAction(int userId)
         {
-            var snippets = await _repository.GetAllAsync();
-            return _mapper.Map<IEnumerable<SavedSnippetResponseData>>(
-                snippets.Where(s => s.UserId == userId));
+            return await ExecuteGetByUserAsyncAction(userId);
         }
 
-        public async System.Threading.Tasks.Task<SavedSnippetResponseData> CreateAsync(SavedSnippetCreateData data)
+        public async Task<SavedSnippetResponseData> CreateAsyncAction(SavedSnippetCreateData data)
         {
-            var snippet = _mapper.Map<Domain.Entities.SavedSnippet>(data);
-            var created = await _repository.CreateAsync(snippet);
-            return _mapper.Map<SavedSnippetResponseData>(created);
+            return await ExecuteCreateAsyncAction(data);
         }
 
-        public async System.Threading.Tasks.Task<bool> DeleteAsync(int id)
+        public async Task<SavedSnippetResponseData?> UpdateAsyncAction(int id, SavedSnippetUpdateData data)
         {
-            var snippet = await _repository.GetByIdAsync(id);
-            if (snippet == null) return false;
-            await _repository.DeleteAsync(id);
-            return true;
+            return await ExecuteUpdateAsyncAction(id, data);
         }
 
-        public async System.Threading.Tasks.Task<SavedSnippetResponseData?> UpdateAsync(int id, SavedSnippetUpdateData data)
+        public async Task<bool> DeleteAsyncAction(int id)
         {
-            var snippet = await _repository.GetByIdAsync(id);
-            if (snippet == null) return null;
-
-            if (data.Icon != null) snippet.Icon = data.Icon;
-            if (data.Title != null) snippet.Title = data.Title;
-            if (data.Description != null) snippet.Description = data.Description;
-            if (data.CodeInfo != null)
-            {
-                if (data.CodeInfo.Language != null) snippet.Language = data.CodeInfo.Language;
-                if (data.CodeInfo.LanguageShort != null) snippet.LanguageShort = data.CodeInfo.LanguageShort;
-            }
-
-            var updated = await _repository.UpdateAsync(snippet);
-            return _mapper.Map<SavedSnippetResponseData>(updated);
+            return await ExecuteDeleteAsyncAction(id);
         }
 
-        public async System.Threading.Tasks.Task<int?> GetOwnerIdAsync(int id)
+        public async Task<int?> GetOwnerIdAsyncAction(int id)
         {
-            var snippet = await _repository.GetByIdAsync(id);
-            return snippet?.UserId;
+            return await ExecuteGetOwnerIdAsyncAction(id);
         }
     }
 }

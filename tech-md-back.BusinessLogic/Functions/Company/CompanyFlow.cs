@@ -1,60 +1,43 @@
 using AutoMapper;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using tech_md_back.BusinessLogic.Core.Company;
 using tech_md_back.BusinessLogic.Interface;
 using tech_md_back.DataAccess.Repositories;
-using tech_md_back.Domain.Entities;
 using tech_md_back.Models.Company;
 
 namespace tech_md_back.BusinessLogic.Functions.Company
 {
-    public class CompanyService : ICompanyService
+    public class CompanyFlow : CompanyActions, ICompanyAction
     {
-        private readonly ICompanyRepository _repository;
-        private readonly IMapper _mapper;
-
-        public CompanyService(ICompanyRepository repository, IMapper mapper)
+        public CompanyFlow(ICompanyRepository repository, IMapper mapper)
+            : base(repository, mapper)
         {
-            _repository = repository;
-            _mapper = mapper;
         }
 
-        public async Task<IEnumerable<CompanyResponseData>> GetAllAsync()
+        public async Task<IEnumerable<CompanyResponseData>> GetAllAsyncAction()
         {
-            var companies = await _repository.GetAllAsync();
-            return _mapper.Map<IEnumerable<CompanyResponseData>>(companies);
+            return await ExecuteGetAllAsyncAction();
         }
 
-        public async Task<CompanyResponseData?> GetByIdAsync(int id)
+        public async Task<CompanyResponseData?> GetByIdAsyncAction(int id)
         {
-            var company = await _repository.GetByIdAsync(id);
-            return company == null ? null : _mapper.Map<CompanyResponseData>(company);
+            return await ExecuteGetByIdAsyncAction(id);
         }
 
-        public async Task<CompanyResponseData> CreateAsync(CompanyCreateData data)
+        public async Task<CompanyResponseData> CreateAsyncAction(CompanyCreateData data)
         {
-            CompanyValidator.ValidateCreate(data);
-            var company = _mapper.Map<Domain.Entities.Company>(data);
-            var created = await _repository.CreateAsync(company);
-            return _mapper.Map<CompanyResponseData>(created);
+            return await ExecuteCreateAsyncAction(data);
         }
 
-        public async Task<CompanyResponseData?> UpdateAsync(int id, CompanyUpdateData data)
+        public async Task<CompanyResponseData?> UpdateAsyncAction(int id, CompanyUpdateData data)
         {
-            CompanyValidator.ValidateUpdate(data);
-            var company = await _repository.GetByIdAsync(id);
-            if (company == null) return null;
-
-            _mapper.Map(data, company);
-            var updated = await _repository.UpdateAsync(company);
-            return _mapper.Map<CompanyResponseData>(updated);
+            return await ExecuteUpdateAsyncAction(id, data);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsyncAction(int id)
         {
-            var company = await _repository.GetByIdAsync(id);
-            if (company == null) return false;
-            await _repository.DeleteAsync(id);
-            return true;
+            return await ExecuteDeleteAsyncAction(id);
         }
     }
 }
